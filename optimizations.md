@@ -30,7 +30,12 @@ Fixing duplicate-event filtering, four-way refund state branching, and reference
   Processed: {'net': 2000, 'state': 2000, 'match': 2000}
   ```
 
-- **Verification:** Confirmed across all 300 supplied tests via `python3 -m unittest discover` (`Ran 300 tests in 0.004s`, `OK`) and all 6,000 rows in `demo.py`.
+- **Verification:** Confirmed across all 300 supplied tests plus 7 feature tests (`python3 -m unittest discover`, `Ran 307 tests in 0.003s`, `OK`) and all 6,000 rows in `demo.py`.
+
+### Usability and single-pass aggregation: Total outstanding (`totals.py` & `product.py`)
+
+- Added `Total outstanding` (`Total short (paise)` and `Total excess (paise)`) directly above `Follow-up exceptions` so finance reviewers immediately see total exposure without manually summing rows.
+- `summarize_gaps(gaps)` computes both totals in a single $O(k)$ pass over the exception gaps without allocating separate positive/negative lists, and `product.py` reuses the already-computed `expected - settled` gap (`r[3]`).
 
 ### Lookup efficiency and clarity in `workflows.py`
 
@@ -47,4 +52,4 @@ Fixing duplicate-event filtering, four-way refund state branching, and reference
 
 ## Scope of measurements
 
-I did not run dedicated timing microbenchmarks, so I make no formal speed or latency claims beyond observing that the 300-test suite runs in `0.004s`.
+I did not run dedicated timing microbenchmarks, so I make no formal speed or latency claims beyond observing that the 307-test suite runs in `0.003s`.
