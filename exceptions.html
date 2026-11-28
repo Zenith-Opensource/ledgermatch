@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exception Investigation Center | LedgerMatch</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="exceptions">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <p class="school">ZENITH SCHOOL OF AI</p>
+        <p class="brand-title">LedgerMatch</p>
+        <p class="brand-subtitle">Exception Investigation Center</p>
+      </div>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Workbench</a>
+        <a class="nav-link" href="/exceptions" aria-current="page">Exceptions</a>
+        <a class="nav-link" href="/insights">Insights</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="page-intro">
+      <div>
+        <h1 class="page-title">Exception Investigation Center</h1>
+        <p class="page-desc">Investigate missing, short, and excess settlements with auditable status transitions and notes.</p>
+      </div>
+      <a class="btn btn-secondary" href="/insights">View Insights Dashboard</a>
+    </div>
+
+    <div id="recovery-banner" class="alert-banner hidden" role="alert"></div>
+
+    <section aria-label="Exception overview" id="overview-strip" class="overview-strip"></section>
+
+    <section class="card-section" aria-label="Filter and sort controls">
+      <form id="filters-form" class="filters-bar" onsubmit="return false;">
+        <div class="filter-field">
+          <label for="filter-q">Search reference</label>
+          <input id="filter-q" type="search" placeholder="e.g. PAY-49 or PAY49" autocomplete="off">
+        </div>
+        <div class="filter-field">
+          <label for="filter-type">Type</label>
+          <select id="filter-type">
+            <option value="all">All exceptions</option>
+            <option value="missing">Missing</option>
+            <option value="short">Short</option>
+            <option value="excess">Excess</option>
+            <option value="matched">Matched (reconciled)</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-status">Status</label>
+          <select id="filter-status">
+            <option value="all">All statuses</option>
+            <option value="unresolved">Unresolved (open + investigating)</option>
+            <option value="open">Open</option>
+            <option value="investigating">Investigating</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-sort">Sort by</label>
+          <select id="filter-sort">
+            <option value="difference:desc">Difference (high to low)</option>
+            <option value="difference:asc">Difference (low to high)</option>
+            <option value="last_updated:desc">Last updated (newest)</option>
+            <option value="last_updated:asc">Last updated (oldest)</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" id="clear-filters" class="btn btn-secondary">Clear filters</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card-section" aria-label="Reconciliation queue">
+      <div class="section-head">
+        <h2 class="section-title">Queue</h2>
+        <span id="queue-summary" class="section-meta" aria-live="polite">Loading...</span>
+      </div>
+      <div id="table-container" class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Reference</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="num">Expected</th>
+              <th scope="col" class="num">Settled</th>
+              <th scope="col" class="num">Difference</th>
+              <th scope="col">Status</th>
+              <th scope="col">Last Updated</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="exceptions-tbody"></tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="empty-state hidden">
+        <h3>No matching records</h3>
+        <p>Try broadening your search or clearing active filters.</p>
+        <button type="button" id="empty-clear-btn" class="btn btn-secondary">Clear filters</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="panel-backdrop" class="panel-backdrop hidden" aria-hidden="true"></div>
+  <aside id="detail-panel" class="detail-panel hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="panel-header">
+      <div>
+        <h2 id="detail-title" class="panel-title">Reference</h2>
+        <p id="detail-subtitle" class="panel-subtitle"></p>
+      </div>
+      <button type="button" id="close-panel-btn" class="btn btn-icon" aria-label="Close detail panel">Close (Esc)</button>
+    </div>
+    <div class="panel-body">
+      <div id="reclassified-banner" class="alert-banner hidden" role="status">
+        No longer an exception: current dataset matches this reference. Historical notes and transitions remain preserved.
+      </div>
+      <div id="detail-badges" class="inline-row" style="margin-bottom: 12px;"></div>
+      <div id="detail-metrics" class="detail-metrics"></div>
+
+      <div id="panel-feedback" class="feedback-msg hidden" aria-live="polite"></div>
+
+      <div class="panel-block">
+        <h3>Investigation status</h3>
+        <label for="detail-status">Transition status</label>
+        <div class="inline-row" style="margin-top: 6px;">
+          <select id="detail-status">
+            <option value="open">Open</option>
+            <option value="investigating">Investigating</option>
+            <option value="resolved">Resolved</option>
+          </select>
+          <button type="button" id="save-status-btn" class="btn btn-primary">Update</button>
+        </div>
+        <small id="status-hint">Allowed: open → investigating → resolved; investigating/resolved → open.</small>
+      </div>
+
+      <div class="panel-block">
+        <h3>Investigation notes</h3>
+        <form id="note-form">
+          <label for="detail-note">Add an append-only note</label>
+          <textarea id="detail-note" rows="3" maxlength="1000" placeholder="Record bank UTR check, refund verification, or settlement discrepancy details..."></textarea>
+          <div id="note-counter" class="char-counter">0 / 1,000</div>
+          <button type="submit" id="save-note-btn" class="btn btn-primary" style="margin-top: 6px;">Add note</button>
+        </form>
+      </div>
+
+      <div class="panel-block">
+        <div class="section-head" style="margin-bottom: 6px;">
+          <h3 style="margin: 0;">History</h3>
+          <button type="button" id="history-order-btn" class="btn btn-icon" style="font-size: 12px;">Order: Oldest first</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+        <p id="history-empty" class="section-meta hidden">No status changes or notes recorded yet.</p>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/app.js"></script>
+</body>
+</html>
