@@ -3,14 +3,17 @@ from workflows import net, state, match, priority
 
 class RegressionTests(unittest.TestCase):
 
-    def test_duplicate(self):
+    def test_net(self):
         self.assertEqual(net([("A",500),("A",500)]),500)
+        self.assertEqual(net([("A",500),("B",500)]),1000)
 
-    def test_refund(self):
+    def test_state(self):
         self.assertEqual(state(1000,300),"partial")
+        self.assertEqual(state(1000,1001),"invalid")
 
-    def test_settlement(self):
-        self.assertEqual(match("A",1000,[("A",1000)]),"matched")
+    def test_match(self):
+        self.assertEqual(match("A",1000,[("A",500),("A",500)]),"matched")
+        self.assertEqual(match("A-1",0,[("a1",0)]),"matched")
 
     def test_priority(self):
         self.assertEqual(priority(0),"No action")

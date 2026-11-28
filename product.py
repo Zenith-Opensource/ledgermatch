@@ -17,17 +17,16 @@ def evaluate(data):
     if any(cap==0 for _,cap,_ in refunds):
         raise ValueError('Refund review: capture must be positive')
     rows=[(ref,amount) for _,ref,amount in lines]
-    balances=[]
+    balances = []
+
     for ref in dict.fromkeys(normalized(r) for r,_,_ in events):
-        expected=net([(k,a) for r,k,a in events if normalized(r)==ref])
-        settled=sum(a for r,a in rows if normalized(r)==ref)
-        difference=expected-settled
-        result=match(ref,expected,rows)
-        p=priority(difference)
+        expected = net([(k,a) for r,k,a in events if normalized(r)==ref])
+        settled = sum(a for r,a in rows if normalized(r)==ref)
+        difference = expected - settled
+        result = match(ref,expected,rows)
+        p = priority(difference)
         balances.append((ref,expected,settled,difference,result,p))
-    result = match(ref,expected,rows)
-    p = priority(difference)
-    balances.append((ref,expected,settled,difference,result,p))
+    # print(balances)
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result','Priority']
     return [
         ('Follow-up exceptions',headers,[r for r in balances if r[4]!='matched']),
