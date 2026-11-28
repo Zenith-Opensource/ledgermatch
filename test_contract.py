@@ -2,6 +2,25 @@ import unittest
 import workflows
 
 class ContractTests(unittest.TestCase):
+    def test_state_zero_refund_is_captured(self):
+        self.assertEqual(workflows.state(1000, 0), 'captured')
+
+    def test_state_partial_refund(self):
+        self.assertEqual(workflows.state(1000, 250), 'partial')
+
+    def test_state_full_refund(self):
+        self.assertEqual(workflows.state(1000, 1000), 'refunded')
+
+    def test_state_negative_refund_is_invalid(self):
+        self.assertEqual(workflows.state(1000, -1), 'invalid')
+
+    def test_state_excessive_refund_is_invalid(self):
+        self.assertEqual(workflows.state(1000, 1001), 'invalid')
+
+    def test_state_non_positive_capture_is_invalid(self):
+        self.assertEqual(workflows.state(0, 0), 'invalid')
+        self.assertEqual(workflows.state(-100, 0), 'invalid')
+
     def test_net_counts_duplicate_ids_once(self):
         self.assertEqual(workflows.net([('capture', 1000), ('capture', 1000), ('refund', -250), ('refund', -250)]), 750)
 
