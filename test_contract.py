@@ -181,3 +181,9 @@ class ContractTests(unittest.TestCase):
 
     def test_match_19(self):
         self.assertEqual(workflows.match(*['PAY-19', 119, [('pay19', 40), ('PAY-19', 79)]]), 'matched')
+
+    def test_regression_boundary(self):
+        self.assertEqual(workflows.net([('a', 500), ('b', 500)]), 1000) #duplicate amount
+        self.assertEqual(workflows.net([]), 0) #empty dataset
+        self.assertEqual(workflows.net([('a', 500), ('b', -500), ('b', -500)]), 0) #duplicate IDs
+

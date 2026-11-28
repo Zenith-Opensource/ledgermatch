@@ -1,5 +1,7 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+Tool: Gemini
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+Use: Asked for help writing the starter generator expression in net(events) into a standard expanded "for" loop for readability.
+
+Accepted: Accepted the standard expanded version of the for loop.
