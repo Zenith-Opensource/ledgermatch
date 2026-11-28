@@ -202,3 +202,10 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(workflows.match(*['PAY-10', 110, [('PAY-99', 110)]]), 'missing') #"missing" check
         self.assertEqual(workflows.match(*['PAY-10', 110, []]), 'missing') #empty rows check
         self.assertEqual(workflows.match(*['PAY-10', 110, [('pay10', 0)]]), 'short') #zero amount match vs missing check
+
+    def test_reconcile_summary(self):
+        self.assertEqual(
+            workflows.reconcile(*['PAY-10', [('e1', 100), ('e1', 100)], 20, [('pay10', 80)]]),
+            {'ref': 'pay10', 'captured': 100, 'refund_state': 'partial', 'settlement_status': 'matched'}
+        )
+

@@ -22,9 +22,9 @@ def match(ref, expected, rows):
     total = 0
     found = False
     for i in range(len(rows)):
-        total += rows[i][1]
         if rows[i][0].strip().replace("-", "").lower() == ref:
             found = True
+            total += rows[i][1]
     if found == False:
         return "missing"
     elif expected == total:
@@ -33,3 +33,12 @@ def match(ref, expected, rows):
         return "short"
     else:
         return "excess"
+
+def reconcile(ref, events, refund, rows):
+    captured = net(events)
+    return {
+        "ref": ref.strip().replace("-", "").lower(),
+        "captured": captured,
+        "refund_state": state(captured, refund),
+        "settlement_status": match(ref, captured - refund, rows),
+    }
