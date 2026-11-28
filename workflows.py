@@ -6,6 +6,7 @@
 
 # def match(ref, expected, rows):
 #     return "matched" if (ref,expected) in map(tuple,rows) else "missing"
+# Bug 1- Duplicate Payment
 def net(events):
     seen = set()
     total = 0
@@ -15,6 +16,7 @@ def net(events):
         seen.add(key)
         total += amount
     return total
+# Bug2- Refund Classification
 def state(capture, refund):
     if refund < 0 or refund > capture:
         return "invalid"
@@ -23,6 +25,7 @@ def state(capture, refund):
     if refund < capture:
         return "partial"
     return "refunded"
+# Bug3- Settlement
 def _norm(ref):
     return str(ref).strip().upper().replace("-","").replace(" ","")
 def match(ref, expected, rows):
