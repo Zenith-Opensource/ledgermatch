@@ -1,16 +1,19 @@
 # Approach
 
 ## Problem understood
-In your own words, describe the user problem and the behavior that needs to change.
+LedgerMatch must deduplicate payment events by event ID, classify cumulative refunds, and reconcile settlement rows using normalized payment references.
 
 ## Codebase map
-List the files or modules you inspected and explain how data moves through the application.
+`app.py` renders the browser form and validates its CSV inputs; `product.py` parses those inputs and assembles reports; `workflows.py` contains the calculations. The contract, extended and scale test modules check workflow behavior.
 
 ## Plan
-Describe the implementation steps and why you chose them. Include important alternatives you considered.
+Correct the three calculation functions in `workflows.py`, preserving the existing public function signatures. Add regression tests for boundaries and normalized references. Add an optional browser input for investigation notes, displayed as a separate report without changing calculations.
 
 ## Implementation summary
-Link each change to its GitHub issue, commit, or PR file. Explain how the pieces fit together.
+- `net`: count only the first occurrence of each event ID.
+- `state`: classify zero, partial, full, negative and excessive cumulative refunds; nonpositive capture is invalid.
+- `match`: normalize references (trim whitespace, remove hyphens and case-fold), aggregate matching settlement rows, then classify missing/matched/short/excess.
+- Original feature: optional reviewer notes keyed by payment reference in the browser report.
 
 ## Verification
-List commands run, tests added or changed, and observed results. Include screenshots or sample output where useful.
+`python -m unittest discover -v` completed successfully: 306 tests passed. The `demo.py` output is a sample data-processing counter, not a reconciliation correctness report. Browser note entry should be manually verified by launching `python app.py` and submitting the example input with an optional note.

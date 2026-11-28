@@ -1,5 +1,5 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+AI assistance (ChatGPT) was used to inspect the assignment code, propose and implement fixes, add regression tests, introduce the optional investigation-notes feature, and draft the investigation documentation.
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+The generated changes and test results should be reviewed and understood by the student before submission. Verification performed in the working environment: `python -m unittest discover -v` (306 tests passed).

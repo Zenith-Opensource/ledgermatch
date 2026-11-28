@@ -15,7 +15,7 @@ def render(values):
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
         inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
-                      f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" required>{escape(value)}</textarea>')
+                      f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" {"" if key=="notes" else "required"}>{escape(value)}</textarea>')
     try:
         datasets = {}
         for key, label, _, example in FIELDS:
