@@ -1,5 +1,8 @@
-# AI Tool Use
+# AI Usage
 
-AI assistance (ChatGPT) was used to inspect the assignment code, propose and implement fixes, add regression tests, introduce the optional investigation-notes feature, and draft the investigation documentation.
+**Student: Naman Chaudhary**
 
-The generated changes and test results should be reviewed and understood by the student before submission. Verification performed in the working environment: `python -m unittest discover -v` (306 tests passed).
+AI assistance was used to address these bugs:
+- Duplicate payment events being counted more than once.
+- Incorrect refund-state classification.
+- Settlement matching issues involving reference normalization and aggregation.

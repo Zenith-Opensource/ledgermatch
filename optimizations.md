@@ -1,10 +1,21 @@
-# Optimizations
+# Improvements and Trade-offs
 
-## Implemented
-Event processing uses a set for event-ID deduplication, avoiding repeated membership scans. Reference normalization is centralized in a helper. Reconciliation sums only rows with a normalized matching reference. These choices improve clarity and reduce redundant event processing; no timing claim is made.
+**Name: Naman Chaudhary**
 
-## Considered but not implemented
-A precomputed settlement index keyed by normalized reference could improve reconciliation performance on very large inputs. It was not added to keep the changes focused.
+## Improvements in the updated code
 
-## Future improvements
-Persist investigation notes, add timestamps and author attribution, and build a settlement lookup index if measured workloads justify it.
+- **Event-ID tracking:** a set is used to check whether an event has already been included, instead of repeatedly counting duplicate events.
+- **Reference normalization:** the matching logic uses a shared normalization approach (trim whitespace, remove hyphens and ignore case) so differently formatted references can be compared consistently.
+- **Settlement aggregation:** amounts from rows with matching normalized references are added together before reconciliation.
+
+These choices make the logic more straightforward and avoid unnecessary repeated work. I have not recorded a benchmark, so I am not claiming a measured speed improvement.
+
+## An improvement I considered but did not implement
+
+A lookup/index of settlement rows keyed by normalized reference could help when reconciling a very large number of payments. I left this out to keep the change focused; it would be worth considering after measuring performance on larger inputs.
+
+## Possible future work
+
+- Save investigation notes persistently rather than keeping them only in the current report/workflow.
+- Add timestamps and reviewer attribution to notes.
+- Build and benchmark a settlement-reference index if larger datasets make it necessary.

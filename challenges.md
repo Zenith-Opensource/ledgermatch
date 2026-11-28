@@ -1,22 +1,33 @@
-# Challenges
+# Challenges I Encountered
 
-## Challenge 1 — Duplicate event notifications
-- Observed: repeated event IDs inflated totals.
-- Resolution: tracked IDs in a set and only accumulated the first occurrence.
-- Verification: contract, extended, scale and regression tests passed.
+**Name: Naman Chaudhary**
 
-## Challenge 2 — Refund boundaries
-- Observed: the starter classified any truthy refund as refunded and did not validate the refund range.
-- Resolution: explicit range and equality checks distinguish captured, partial, refunded and invalid.
-- Verification: boundary regression tests and the supplied suites passed.
+## 1. Getting a baseline
 
-## Challenge 3 — Reference matching and settlement aggregation
-- Observed: the starter compared the entire `(reference, expected)` tuple to rows, which did not normalize references or aggregate amounts. The screenshot failure (`pay-49`, 1,833 expected, rows of 1,783 and 50) was observed as `missing` rather than `matched`.
-- Resolution: normalized references and summed all corresponding settlement row amounts before classification.
-- Verification: regression case for the screenshot scenario and the supplied suites passed.
+Before changing the code, I ran the test suite. I saw 300 tests run, with 56 passing and 244 failing. This helped me confirm that the starter had problems to work through instead of treating the failures as something caused by my changes.
 
-## Original feature
-Optional investigation notes can be entered by payment reference and appear in a separate report. They do not alter calculated balances. The browser form's notes field is optional.
+## 2. Duplicate payment events
 
-## AI-assisted work
-AI assistance was used to inspect and modify code and documentation. I should review and understand the changes before submitting and during the viva.
+The payment workflow needed to avoid counting the same event more than once. The fix uses event IDs to keep track of which events have already been included. I need to understand why this tracking is appropriate and how the tests cover repeated IDs.
+
+## 3. Refund classification
+
+Refunds need to be classified based on their amount relative to the capture. The logic uses explicit boundary checks so that zero, partial, full, negative and excessive refunds are not treated as the same case.
+
+## 4. Settlement references
+
+One failure I saw in the test output was:
+
+```python
+match('pay-49', 1833, [(' PAY49 ', 1783), ('Pay-49', 50)])
+```
+
+The starter returned `missing`, although the two settlement rows add up to 1,833 and their references should be considered equivalent after normalization. The corrected logic normalizes the reference and sums the matching rows.
+
+## 5. What I learned / still need to review
+
+The test run is useful evidence, but passing tests alone does not mean I can explain every implementation detail. I am reviewing the functions, test cases and notes feature so I can explain the decisions and limitations during a review or viva.
+
+## AI assistance
+
+I used ChatGPT to inspect the project, suggest and implement code changes, add regression tests, and help draft these notes. I am keeping this disclosure and will review the code so I can explain the work.

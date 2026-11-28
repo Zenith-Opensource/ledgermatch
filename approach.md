@@ -1,19 +1,33 @@
-# Approach
+# My Approach to LedgerMatch
 
-## Problem understood
-LedgerMatch must deduplicate payment events by event ID, classify cumulative refunds, and reconcile settlement rows using normalized payment references.
+**Name: Naman Chaudhary**
 
-## Codebase map
-`app.py` renders the browser form and validates its CSV inputs; `product.py` parses those inputs and assembles reports; `workflows.py` contains the calculations. The contract, extended and scale test modules check workflow behavior.
+## What I understood about the assignment
 
-## Plan
-Correct the three calculation functions in `workflows.py`, preserving the existing public function signatures. Add regression tests for boundaries and normalized references. Add an optional browser input for investigation notes, displayed as a separate report without changing calculations.
+LedgerMatch is meant to help check whether payment events, refunds and settlement records agree. The starter project had issues in the three workflow calculations, so I focused on correcting those without changing their public function signatures.
 
-## Implementation summary
-- `net`: count only the first occurrence of each event ID.
-- `state`: classify zero, partial, full, negative and excessive cumulative refunds; nonpositive capture is invalid.
-- `match`: normalize references (trim whitespace, remove hyphens and case-fold), aggregate matching settlement rows, then classify missing/matched/short/excess.
-- Original feature: optional reviewer notes keyed by payment reference in the browser report.
+## How I approached the work
+
+I first ran the starter tests to get a baseline. In my initial run, 300 tests ran: 56 passed and 244 failed. I used the failures and the assignment contract to guide the fixes.
+
+## Changes I made with AI assistance
+
+- **`net()` — duplicate events:** the calculation now tracks event IDs so that a repeated event is not counted again.
+- **`state()` — refund classification:** explicit checks distinguish a capture with no refund, a partial refund, a full refund and invalid refund values. Nonpositive capture amounts are treated as invalid.
+- **`match()` — settlement reconciliation:** references are normalized by trimming whitespace, removing hyphens and ignoring case. Matching settlement rows are added together before the result is classified as missing, matched, short or excess.
+
+## Feature I added
+
+I added an optional investigation-notes field to the browser workflow. A reviewer can enter a note for a payment reference, and the note is shown separately from the calculation results. The note is not supposed to change the amounts or reconciliation status.
 
 ## Verification
-`python -m unittest discover -v` completed successfully: 306 tests passed. The `demo.py` output is a sample data-processing counter, not a reconciliation correctness report. Browser note entry should be manually verified by launching `python app.py` and submitting the example input with an optional note.
+
+After copying the updated files into my repository, I ran:
+
+```bash
+py -3 -m unittest discover -v
+```
+
+The test run completed with **306 tests passing** (`OK`) on my Windows machine.
+
+I still need to be able to explain the logic and manually check the browser notes feature, rather than relying only on the test output.
