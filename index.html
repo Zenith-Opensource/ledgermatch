@@ -1,5 +1,88 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b16">
+  <title>$title | Zenith School of AI</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="school">ZENITH SCHOOL OF AI <span aria-hidden="true">/ FINANCE OPS</span></p>
+      <h1>$title</h1>
+      <p>$prompt</p>
+    </header>
+    <div class="workspace">
+      <section aria-labelledby="inputs-title">
+        <h2 id="inputs-title">Ledger inputs</h2>
+        <form method="post" action="/">
+          $fields
+          <button type="submit">Reconcile payments <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+      <article id="results" aria-label="Reconciliation results">
+        <div class="summary" id="summary" role="status" aria-label="Reconciliation overview">
+          <div class="metric"><span class="metric-label">Payments processed</span><strong class="metric-value" id="metric-payments">—</strong></div>
+          <div class="metric"><span class="metric-label">Matched</span><strong class="metric-value" id="metric-matched">—</strong></div>
+          <div class="metric"><span class="metric-label">Need follow-up</span><strong class="metric-value" id="metric-followup">—</strong></div>
+          <div class="metric"><span class="metric-label">Open variance · paise</span><strong class="metric-value" id="metric-variance">—</strong></div>
+        </div>
+        <p class="summary-note">Open variance adds up the absolute short and excess balances, so overpayments cannot hide underpayments.</p>
+        <div class="results-actions">
+          <span>Share a portable copy of this reconciliation</span>
+          <button type="button" class="secondary" id="export-report">Export report CSV</button>
+        </div>
+        $result
+      </article>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const sections = [...document.querySelectorAll('#results > section')];
+      const findSection = (name) => sections.find((section) => section.querySelector('h2')?.textContent.trim() === name);
+      const allPayments = findSection('All payments');
+      const exceptions = findSection('Follow-up exceptions');
+      const paymentRows = [...(allPayments?.querySelectorAll('tbody tr') ?? [])];
+      const exceptionRows = [...(exceptions?.querySelectorAll('tbody tr') ?? [])];
+      const matched = paymentRows.filter((row) => row.cells[row.cells.length - 1]?.textContent.trim() === 'matched').length;
+      const openVariance = exceptionRows.reduce((total, row) => total + Math.abs(Number(row.cells[3]?.textContent.trim()) || 0), 0);
+      document.querySelector('#metric-payments').textContent = paymentRows.length.toLocaleString();
+      document.querySelector('#metric-matched').textContent = matched.toLocaleString();
+      document.querySelector('#metric-followup').textContent = exceptionRows.length.toLocaleString();
+      document.querySelector('#metric-variance').textContent = openVariance.toLocaleString();
+
+      const exportButton = document.querySelector('#export-report');
+      exportButton.disabled = sections.length === 0;
+      exportButton.addEventListener('click', () => {
+        const lines = [];
+        for (const section of sections) {
+          const title = section.querySelector('h2')?.textContent.trim() ?? 'Results';
+          const table = section.querySelector('table');
+          if (!table) continue;
+          const headers = [...table.querySelectorAll('thead th')].map((cell) => cell.textContent.trim());
+          lines.push([title, ...headers]);
+          for (const row of table.querySelectorAll('tbody tr')) {
+            lines.push([title, ...[...row.cells].map((cell) => cell.textContent.trim())]);
+          }
+          lines.push([]);
+        }
+        if (!lines.length) return;
+        const csvCell = (value) => {
+          const text = String(value);
+          const safeText = /^[=+\-@]/.test(text) ? "'" + text : text;
+          return '"' + safeText.replaceAll('"', '""') + '"';
+        };
+        const csv = lines.map((line) => line.map(csvCell).join(',')).join('\r\n');
+        const file = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = 'ledgermatch-reconciliation.csv';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 0);
+      });
+    })();
+  </script>
+</body>
+</html>
