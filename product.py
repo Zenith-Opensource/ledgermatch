@@ -25,3 +25,44 @@ def evaluate(data):
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
     return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
             ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
+
+def summarize(data):
+    events=parse(data['events'],[str,str,int],'Payment notifications')
+    lines=parse(data['settled'],[str,str,int],'Settlement lines')
+    rows=[(ref,amount) for _,ref,amount in lines]
+
+    seen_keys=set()
+    duplicates=0
+    for _,key,_ in events:
+        if key in seen_keys:
+            duplicates+=1
+        else:
+            seen_keys.add(key)
+
+    total_expected=0
+    total_settled=sum(a for _,a in rows)
+    exceptions=0
+    status_counts={'matched':0,'short':0,'excess':0,'missing':0}
+    for ref in dict.fromkeys(normalized(r) for r,_,_ in events):
+        expected=net([(k,a) for r,k,a in events if normalized(r)==ref])
+        total_expected+=expected
+        status=match(ref,expected,rows)
+        status_counts[status]+=1
+        if status!='matched':
+            exceptions+=1
+
+    total_payments=sum(status_counts.values())
+    settled_pct=0
+    if total_expected>0:
+        settled_pct=max(0,min(100,round(total_settled*100/total_expected)))
+
+    return {
+        'total_expected':total_expected,
+        'total_settled':total_settled,
+        'net_difference':total_expected-total_settled,
+        'exceptions':exceptions,
+        'duplicates':duplicates,
+        'status_counts':status_counts,
+        'total_payments':total_payments,
+        'settled_pct':settled_pct,
+    }

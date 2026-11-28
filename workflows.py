@@ -8,6 +8,8 @@ def net(events):
             total += amount
 
     return total
+
+
 def state(capture, refund):
     if refund < 0 or refund > capture:
         return "invalid"
@@ -17,18 +19,23 @@ def state(capture, refund):
         return "partial"
     else:
         return "refunded"
-    
+
+
+def _normalize(value):
+    return value.strip().replace("-", "").lower()
+
+
 def match(ref, expected, rows):
-    normalize = lambda value: value.strip().replace("-", "").lower()
+    target = _normalize(ref)
 
-    target = normalize(ref)
+    found = False
+    total = 0
+    for row_ref, amount in rows:
+        if _normalize(row_ref) == target:
+            found = True
+            total += amount
 
-    total = sum(
-        amount for row_ref, amount in rows
-        if normalize(row_ref) == target
-    )
-
-    if total == 0:
+    if not found:
         return "missing"
     elif total == expected:
         return "matched"
