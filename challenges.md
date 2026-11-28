@@ -1,31 +1,27 @@
-# Challenges I faced
+# Challenges
 
-## Choosing what counts as a duplicate
+## Distinguishing two kinds of duplicate
 
-At first, I thought equal amounts could identify duplicate events. Working through the examples showed why that was wrong: two different event IDs can both carry 500 paise. I used event IDs in `net()` and kept all separate settlement rows in `match()`. This distinction prevents both inflated payment totals and lost settlement amounts.
+Payment notifications are deduplicated by event ID, while separate settlement lines must all count even when their amounts match. For example, two events with different IDs and amounts of 500 must total 1,000, and two distinct 500-paise settlement lines must both count. The existing `net()` fix uses a set of IDs; `match()` sums all matching rows. Regression tests now protect both rules, including repeated negative refund events.
 
-## Understanding refund boundaries
+## Distinguishing missing settlement from a zero total
 
-The original refund check only tested whether the amount was nonzero. I had to compare the cumulative refund with the original capture instead. Checking negative and excessive refunds first made it easier to separate `captured`, `partial`, `refunded` and `invalid` without overlapping conditions.
+A zero settlement total can come from a real row. It does not prove that no settlement exists. The existing `match()` fix tracks presence separately from the sum. A present zero-value row against expected zero is `matched`; no matching row is `missing`. The workflow and application tests verify these boundaries, and a present zero settlement against expected 1,000 remains `short`.
 
-## Handling split, zero and missing settlements
+## Correcting presentation without changing the workflow contract
 
-One failing example expected 1833 paise from two rows: ` PAY49 ` for 1783 and `Pay-49` for 50. An exact-row search could not match it. Normalizing the references and adding both rows fixed that case.
+The Student Guide requires the interface to label a negative difference `excess payout`, while supplied workflow tests expect `match()` to return `excess`. Changing the workflow status would break that contract. The correction translates the label in `product.evaluate()` and retains the numeric difference, such as expected 1,000 minus settled 1,100 = -100. Added tests check the product result, rendered table and HTTP response.
 
-Another important detail was that a total of zero does not prove a settlement is missing. I added a separate `found` flag. In the browser, B with a zero-value row correctly showed `short`, while deleting its row showed `missing`.
+## Checking the real application API
 
-## Fixing the browser's `NameError`
+Earlier suggested tests were based on assumptions about input shapes. Inspection showed that `evaluate()` takes lists of CSV columns, while `render()` takes textarea strings and applies additional validation. In particular, an empty settlement textarea is an error; a missing payment settlement is tested using another valid settlement row. The added tests use the actual APIs and validate real row limits, column counts, integer amounts, unique line IDs and positive captures. Feature-priority tests from the earlier proposal were excluded because the feature is deferred.
 
-After moving `normalized()` into `workflows.py`, the browser failed with `NameError: name 'normalized' is not defined`. The traceback pointed to its use in `product.py`.
+## Reconciling documentation with the working tree
 
-I resolved it by adding `normalized` to the import from `workflows`, saving the files and restarting `python3 app.py`. The browser then worked, and the six manual cases passed. This showed me why passing workflow unit tests does not cover the complete browser flow.
+The starting documents claimed shared normalization, but `product.py` still defined a duplicate helper. They also described added regressions as pending even though the local untracked file already contained eight tests. The continuation preserves those tests, removes the duplicate normalization implementation, and updates the documents against verified results. Older reports of intermediate test counts or authentication troubleshooting are not used as fresh evidence.
 
-## Resolving the GitHub 403 error
+The reproduced starter baseline is 56 passed and 244 failed; the verified full suite now passes 318 tests. Supplied tests and data remain unchanged. Recording the baseline separately from current results makes the improvement reproducible without inventing execution history.
 
-My push was denied because Git was authenticated as `Devil-Atharva`, while my fork belonged to `anantahir219-ops`. I corrected the account setup, logged out of the mismatched account and configured Git with `gh auth setup-git`. The subsequent push succeeded.
+## Outstanding work
 
-## Keeping the progress report accurate
-
-I kept the actual test progression: 56 passed / 244 failed, then 141 / 159, 216 / 84 and finally 300 / 0. The final recorded run was `Ran 300 tests in 0.004s`, followed by `OK`.
-
-Smart Exception Triage and the added regression tests remain pending, including automated browser and feature tests. The six browser checks were manual checks, separate from the 300 supplied tests.
+No feature work was attempted during this continuation. One original feature, its regression tests and its normal/edge browser demonstration are still required. Smart Exception Triage and the Investigation Dashboard remain deferred. The final submission must wait for that work and the user's review of the complete contribution.
