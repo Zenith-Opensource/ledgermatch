@@ -9,5 +9,3 @@
 - Initially checked `capture > refund` before checking `refund < 0` in `state(capture, refund)`, which caused negative refunds to return `"partial"` instead of `"invalid"`.
 - Reordered the conditions to validate invalid bounds (`refund < 0` or `refund > capture`) first.
 - Observed all `state` tests pass.
-
-

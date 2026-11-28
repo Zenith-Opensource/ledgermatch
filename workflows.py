@@ -18,4 +18,18 @@ def state(capture, refund):
         return "partial"
 
 def match(ref, expected, rows):
-    return "matched" if (ref,expected) in map(tuple,rows) else "missing"
+    ref = ref.strip().replace("-", "").lower()
+    total = 0
+    found = False
+    for i in range(len(rows)):
+        total += rows[i][1]
+        if rows[i][0].strip().replace("-", "").lower() == ref:
+            found = True
+    if found == False:
+        return "missing"
+    elif expected == total:
+        return "matched"
+    elif expected > total:
+        return "short"
+    else:
+        return "excess"
