@@ -1,4 +1,4 @@
-from workflows import net, state, match
+from workflows import net, state, match , priority
 from inputs import parse,whole
 TITLE='LedgerMatch'
 PROMPT='Close the campus shop ledger. Find the payout that still needs a follow-up.'
@@ -21,7 +21,16 @@ def evaluate(data):
     for ref in dict.fromkeys(normalized(r) for r,_,_ in events):
         expected=net([(k,a) for r,k,a in events if normalized(r)==ref])
         settled=sum(a for r,a in rows if normalized(r)==ref)
-        balances.append((ref,expected,settled,expected-settled,match(ref,expected,rows)))
-    headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
-    return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
-            ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
+        difference=expected-settled
+        result=match(ref,expected,rows)
+        p=priority(difference)
+        balances.append((ref,expected,settled,difference,result,p))
+    result = match(ref,expected,rows)
+    p = priority(difference)
+    balances.append((ref,expected,settled,difference,result,p))
+    headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result','Priority']
+    return [
+        ('Follow-up exceptions',headers,[r for r in balances if r[4]!='matched']),
+        ('All payments',headers,balances),
+        ('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])
+    ]

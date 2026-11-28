@@ -19,13 +19,23 @@ def render(values):
     try:
         datasets = {}
         for key, label, _, example in FIELDS:
-            rows = list(csv.reader(StringIO(values.get(key, example).strip()), strict=True))
-            if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
-                raise ValueError(f'{label}: enter 1 to 200 complete rows.')
+            text = values.get(key, example).strip()
+            if not text:
+                datasets[key] = []
+                continue
+            rows = list(csv.reader(StringIO(text), strict=True))
+            if len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
+                raise ValueError(f'{label}: enter up to 200 complete rows.')
             datasets[key] = rows
         tables = evaluate(datasets)
         result = ''
         for title, headers, rows in tables:
+            if title=='Reconciliation Summary':
+                result += '<section class="summary"><h2>'+escape(title)+'</h2><div class="summary-grid">'
+                for label, value in rows:
+                    result += '<div class="summary-item"><span>'+escape(label)+'</span><strong>'+escape(str(value))+'</strong></div>'
+                result += '</div></section>'
+                continue
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
                 result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
