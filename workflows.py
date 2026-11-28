@@ -18,4 +18,22 @@ def state(capture, refund):
     return "partial"
 
 def match(ref, expected, rows):
-    return "matched" if (ref,expected) in map(tuple,rows) else "missing"
+    def normalize(value):
+        return str(value).strip().replace("-", "").upper()
+
+    normalized_ref = normalize(ref)
+    settled = 0
+    found = False
+
+    for row_ref, amount in map(tuple, rows):
+        if normalize(row_ref) == normalized_ref:
+            found = True
+            settled += amount
+
+    if not found:
+        return "missing"
+    if settled == expected:
+        return "matched"
+    if settled < expected:
+        return "short"
+    return "excess"

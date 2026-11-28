@@ -2,6 +2,28 @@ import unittest
 import workflows
 
 class ContractTests(unittest.TestCase):
+    def test_match_multiple_settlement_rows_aggregate_to_expected(self):
+        self.assertEqual(workflows.match("PAY-1", 100, [("PAY-1", 40), ("pay1", 60)]), 'matched')
+
+    def test_match_is_case_insensitive(self):
+        self.assertEqual(workflows.match("PAY-CASE", 75, [("pay-case", 75)]), 'matched')
+
+    def test_match_normalizes_hyphens_and_whitespace(self):
+        self.assertEqual(workflows.match("  PAY-TEST  ", 50, [("paytest", 50)]), 'matched')
+
+    def test_match_counts_equal_amount_rows_separately(self):
+        self.assertEqual(workflows.match("PAY-EQUAL", 100, [("payequal", 50), ("PAYEQUAL", 50)]), 'matched')
+
+    def test_match_missing_reference_with_zero_expected(self):
+        self.assertEqual(workflows.match("PAY-MISSING", 0, [("PAY-OTHER", 0)]), 'missing')
+
+    def test_match_present_zero_value_row_with_zero_expected(self):
+        self.assertEqual(workflows.match("PAY-ZERO", 0, [("pay-zero", 0)]), 'matched')
+
+    def test_match_short_and_excess_aggregates(self):
+        self.assertEqual(workflows.match("PAY-SHORT", 100, [("pay-short", 40)]), 'short')
+        self.assertEqual(workflows.match("PAY-EXCESS", 100, [("pay-excess", 60), ("PAYEXCESS", 50)]), 'excess')
+
     def test_state_zero_refund_is_captured(self):
         self.assertEqual(workflows.state(1000, 0), 'captured')
 
