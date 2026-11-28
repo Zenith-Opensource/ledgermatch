@@ -24,7 +24,66 @@ def render(values):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
         tables = evaluate(datasets)
-        result = ''
+        all_rows = tables[1][2]
+
+        outstanding_rows = [
+            row for row in all_rows
+            if row[3] > 0
+        ]
+
+        matched = 0
+        follow_up = 0
+
+        for row in all_rows:
+            if row[4] == "matched":
+                matched += 1
+            else:
+                follow_up += 1
+
+        Pending_Settlement = sum(row[3] for row in all_rows if row[3] > 0)
+
+        summary = f"""
+        <section>
+            <h2>Ledger Summary</h2>
+            <p>Total Payments: {len(all_rows)}</p>
+            <p>Matched: {matched}</p>
+            <p>Needs Follow-up: {follow_up}</p>
+            <p>Pending Settlement: {Pending_Settlement} paise</p>
+        </section>
+        """
+        pending_table = """
+        <section>
+            <h2>Transactions Needing Follow-up</h2>
+            <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payment</th>
+                        <th>Expected (paise)</th>
+                        <th>Received (paise)</th>
+                        <th>Pending (paise)</th>
+                    </tr>
+                </thead>
+                <tbody>
+        """
+
+        for row in outstanding_rows:
+            pending_table += f"""
+            <tr>
+                <td>{escape(str(row[0]))}</td>
+                <td>{row[1]}</td>
+                <td>{row[2]}</td>
+                <td>{row[3]}</td>
+            </tr>
+            """
+
+        pending_table += """
+                </tbody>
+            </table>
+            </div>
+        </section>
+        """
+        result = summary + pending_table
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
