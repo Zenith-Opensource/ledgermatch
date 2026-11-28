@@ -1,6 +1,7 @@
 """Additional regression tests for LedgerMatch fixes and feature helpers."""
 import unittest
 import workflows
+import app
 
 class RegressionTests(unittest.TestCase):
     def test_net_deduplicates_event_ids_but_not_distinct_ids(self):
@@ -27,6 +28,11 @@ class RegressionTests(unittest.TestCase):
     def test_match_short_and_excess(self):
         self.assertEqual(workflows.match("x-1", 100, [("X1", 90)]), "short")
         self.assertEqual(workflows.match("x-1", 100, [("X1", 110)]), "excess")
+
+    def test_browser_allows_blank_optional_notes(self):
+        html = app.render({})
+        self.assertNotIn('role="alert"', html)
+        self.assertIn('<h2>All payments</h2>', html)
 
 if __name__ == "__main__":
     unittest.main()
