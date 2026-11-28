@@ -26,6 +26,26 @@ def evaluate(data):
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
     tables=[('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
             ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
+    breakdown=[]
+    payment_index=0
+    while payment_index < len(balances):
+        payment_ref=balances[payment_index][0]
+        line_index=0
+        line_found=False
+        payment_total=0
+        while line_index < len(lines):
+            line_id,line_ref,amount=lines[line_index]
+            if normalized(line_ref)==payment_ref:
+                breakdown.append((payment_ref,line_id,line_ref,amount))
+                payment_total += amount
+                line_found=True
+            line_index += 1
+        if line_found:
+            breakdown.append((payment_ref,'TOTAL','',payment_total))
+        else:
+            breakdown.append((payment_ref,'No settlement lines','',0))
+        payment_index += 1
+    tables.append(('Settlement breakdown',['Payment','Settlement line','Reference','Amount (paise)'],breakdown))
     raw_notes=data.get('notes',[])
     if raw_notes:
         notes=parse(raw_notes,[str,str],'Investigation notes')
