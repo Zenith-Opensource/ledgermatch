@@ -1,5 +1,37 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>$title | Finance Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="school">ZENITH SCHOOL OF AI · FINANCE OPERATIONS</p>
+        <h1>$title</h1>
+        <p class="subtitle">$prompt</p>
+      </div>
+      <span class="environment">Local reconciliation</span>
+    </header>
+
+    <div class="workspace">
+      <aside class="input-panel">
+        <section>
+          <h2>Input &amp; Rerun</h2>
+          <form method="post" action="/">
+            $fields
+            <button type="submit">Run Reconciliation</button>
+          </form>
+        </section>
+      </aside>
+
+      <article class="results" aria-label="Reconciliation results">
+        $result
+      </article>
+    </div>
+  </main>
+</body>
+</html>
