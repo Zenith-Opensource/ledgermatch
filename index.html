@@ -1,5 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>$title | Zenith School of AI</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="school">ZENITH SCHOOL OF AI · FINANCE WORKSPACE</p>
+    <h1>$title<span class="header-tag">Review with clarity</span></h1>
+    <p>$prompt</p>
+  </header>
+  <div class="workspace">
+    <section class="inputs-panel">
+      <p class="eyebrow">START WITH YOUR LEDGER</p>
+      <h2>Inputs</h2>
+      <p class="section-note">Paste your CSV rows, then run the reconciliation.</p>
+      <form id="ledger-form" method="post" action="/">
+        $fields
+        <button type="submit">Run example</button>
+      </form>
+    </section>
+    <article aria-label="Results">$result</article>
+  </div>
+</main>
+</body>
+</html>
