@@ -1,5 +1,6 @@
 from workflows import net, state, match
 from inputs import parse,whole
+from totals import summarize_gaps
 TITLE='LedgerMatch'
 PROMPT='Close the campus shop ledger. Find the payout that still needs a follow-up.'
 FIELDS=[
@@ -23,5 +24,8 @@ def evaluate(data):
         settled=sum(a for r,a in rows if normalized(r)==ref)
         balances.append((ref,expected,settled,expected-settled,match(ref,expected,rows)))
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
-    return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
+    exceptions=[r for r in balances if r[-1]!='matched']
+    total_short,total_excess=summarize_gaps([r[3] for r in exceptions])
+    return [('Total outstanding',['Metric','Amount (paise)'],[('Total short (paise)',total_short),('Total excess (paise)',total_excess)]),
+            ('Follow-up exceptions',headers,exceptions),
             ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
