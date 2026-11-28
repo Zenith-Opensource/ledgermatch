@@ -200,8 +200,8 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(workflows.match(*['PAY-10', 110, [('pay10', 50)]]), 'short') #"short" check
         self.assertEqual(workflows.match(*['PAY-10', 110, [('pay10', 150)]]), 'excess') #"excess" check
         self.assertEqual(workflows.match(*['PAY-10', 110, [('PAY-99', 110)]]), 'missing') #"missing" check
-        self.assertEqual(workflows.match(*['PAY-10', 110, []]), 'missing') #empty rows check
-        self.assertEqual(workflows.match(*['PAY-10', 110, [('pay10', 0)]]), 'short') #zero amount check
+        self.assertEqual(workflows.match(*['PAY-10 ', 110, []]), 'missing') #empty rows check
+        self.assertEqual(workflows.match(*['PAY-10   ', 110, [('pay10', 0)]]), 'short') #zero amount check
 
     def test_reconcile_summary(self):
         self.assertEqual(
