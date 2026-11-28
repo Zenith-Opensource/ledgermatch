@@ -17,7 +17,7 @@
 ## Implementation summary
 * Issue 1 (`workflows.py`): Updated `net(events)` to deduplicate incoming `(key, amount)` tuples using a `set` so repeated event IDs are skipped. Commit: (https://github.com/Tryhard-1/ledgermatch/commit/aabd92ccf7874867cdb1bed62da6bb4ab83f5fe7)
 * Issue 2 (`workflows.py`, `test_contract.py`): Updated `state(capture, refund)` to reject negative or excessive refunds as `"invalid"` and accurately return `"captured"`, `"partial"`, or `"refunded"`. Commit: (https://github.com/Tryhard-1/ledgermatch/commit/3a04de586988f5f27c609218888cc3f384b38d18)
-* Issue 3 (`workflows.py`, `test_contract.py`): Updated `match(ref, expected, rows)` to normalize references on both sides, summing split settlement rows for matching references, and return `"missing"` when no rows match or `"matched"` / `"short"` / `"excess"` based on the summed total. Commit: (https://github.com/Tryhard-1/ledgermatch/commit/3a04de586988f5f27c609218888cc3f384b38d18)
+* Issue 3 (`workflows.py`, `test_contract.py`): Updated `match(ref, expected, rows)` to normalize references on both sides, summing split settlement rows for matching references, and return `"missing"` when no rows match or `"matched"` / `"short"` / `"excess"` based on the summed total. Commit: (https://github.com/Tryhard-1/ledgermatch/commit/54ee67bd11f072491f1c3a37d643509302f751bf)
 
 ## Verification
 * Ran `python3 -m unittest discover -v` before and after updating `net(events)`.
