@@ -128,3 +128,32 @@ app.py in tables ko HTML table tags mein convert karke index.html mein insert ka
 2. Trace samples through `demo.py` and inspect edge outputs.
 3. Test in the browser interface to verify visual table updates.
 
+
+## Implementation summary
+
+| Commit | File(s) | Change & Purpose |
+|---|---|---|
+| `d2fdd83` | `approach.md`, `challenges.md` | Documented codebase map, data flow, implementation plan, and 7 challenges. |
+| `84b9abb` | `workflows.py`, `test_regression.py` | Fixed `net()` duplicate event counting using `seen = set()` + added empty/negative refund regression tests. |
+| `db459f7` | `workflows.py`, `test_regression.py` | Fixed `state()` to handle `invalid` (`capture <= 0`, `refund < 0`, `refund > capture`), `captured`, `refunded`, and `partial` + added boundary tests. |
+| `377c560`, `4ba22f8` | `workflows.py`, `test_regression.py` | Fixed `match()` to normalize references (`strip`, remove `-`, `upper`), sum multiple settlement rows, and return `missing`/`matched`/`short`/`excess` + added split-settlement regression test. |
+| `345ab9b` | `product.py`, `app.py`, `style.css`, `test_regression.py` | Added original browser feature: **Summary** table (total payments, matched, exceptions, expected, settled, net difference) and color-coded status badges in HTML/CSS + normal and boundary tests. |
+
+### How the pieces fit together
+- `app.py` parses CSV form inputs from `index.html` and passes them to `product.evaluate()`.
+- `product.evaluate()` validates rows with `inputs.parse()`, calls `workflows.net()`, `workflows.match()`, and `workflows.state()`, and builds 4 tables starting with `Summary`.
+- `app.py` wraps status values (`matched`, `short`, `excess`, `missing`, `captured`, `partial`, `refunded`, `invalid`) in `<span class="badge badge-...">` styled by `style.css`.
+
+## Verification
+
+### Commands run & observed results
+1. **Baseline (before fixes):**
+   - `python3 -m unittest discover -v` → `Ran 300 tests in 0.017s — FAILED (failures=244)` (56 passing, 244 failing).
+2. **After all fixes + original feature:**
+   - `python3 -m unittest discover -v` → `Ran 305 tests in 0.002s — OK` (300 supplied tests + 5 new regression tests in `test_regression.py`).
+3. **Offline bulk demo:**
+   - `python3 demo.py` → `Processed: {'net': 2000, 'state': 2000, 'match': 2000}` (6,000 JSONL cases).
+4. **Browser app verification:**
+   - `app.render({})` verified `Summary` table and `badge-matched` / `badge-short` HTML output (`HTML render OK`).
+   - Normal case (`A,A-1,1000` + `B,B-1,500` settled `1000` and `400`) → `Summary` shows `(2, 1, 1, 1500, 1400, 100)`.
+   - Boundary case (`C,C-1,750` with no matching settlement) → `Summary` shows `(1, 0, 1, 750, 0, 750)` and `missing` badge.
