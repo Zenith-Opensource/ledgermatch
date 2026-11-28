@@ -12,19 +12,53 @@ ROOT = Path(__file__).resolve().parent
 
 def render(values):
     inputs = []
+
+def render(values):
+    inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
-        inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
-                      f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" required>{escape(value)}</textarea>')
+
+        required = 'required' if key != 'notes' else ''
+
+        inputs.append(
+            f'<label for="{key}">{escape(label)}</label>'
+            f'<small>{escape(hint)}</small>'
+            f'<textarea id="{key}" name="{key}" '
+            f'rows="{min(6, max(2, example.count(chr(10)) + 1))}" '
+            f'{required}>{escape(value)}</textarea>'
+        )
+
+
     try:
         datasets = {}
+
         for key, label, _, example in FIELDS:
-            rows = list(csv.reader(StringIO(values.get(key, example).strip()), strict=True))
-            if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
+            raw_value = values.get(key, example).strip()
+
+            # Follow-up notes are optional.
+            if key == 'notes' and not raw_value:
+                datasets[key] = []
+                continue
+
+            rows = list(
+                csv.reader(StringIO(raw_value), strict=True)
+            )
+
+            if (
+                not rows
+                or len(rows) > 200
+                or any(
+                    not row or any(not v.strip() for v in row)
+                    for row in rows
+                )
+            ):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
+
             datasets[key] = rows
+
         tables = evaluate(datasets)
         result = ''
+
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
