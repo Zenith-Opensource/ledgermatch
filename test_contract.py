@@ -62,6 +62,15 @@ class ContractTests(unittest.TestCase):
     def test_net_19(self):
         self.assertEqual(workflows.net(*[[('c', 1019), ('c', 1019), ('r', -19), ('r', -19)]]), 1000)
 
+    def test_net_20(self):
+     events = [
+        ("A", 500),
+        ("A", 500),
+        ("B", -100),
+        ("C", 500)
+     ]
+     self.assertEqual(workflows.net(events), 900)
+
     def test_state_00(self):
         self.assertEqual(workflows.state(*[100, 0]), 'captured')
 
@@ -122,6 +131,9 @@ class ContractTests(unittest.TestCase):
     def test_state_19(self):
         self.assertEqual(workflows.state(*[119, -1]), 'invalid')
 
+    def test_state_20(self):
+        self.assertEqual(workflows.state(1000, 1000), "refunded")
+
     def test_match_00(self):
         self.assertEqual(workflows.match(*['PAY-0', 100, []]), 'missing')
 
@@ -181,3 +193,11 @@ class ContractTests(unittest.TestCase):
 
     def test_match_19(self):
         self.assertEqual(workflows.match(*['PAY-19', 119, [('pay19', 40), ('PAY-19', 79)]]), 'matched')
+
+    def test_match_20(self):
+        rows = [
+            (" PAY-20 ", 40),
+            ("pay20", 60),
+            ("OTHER-20", 500)
+        ]
+        self.assertEqual(workflows.match("Pay-20", 100, rows), "matched")
