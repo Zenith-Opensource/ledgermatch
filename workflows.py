@@ -6,10 +6,16 @@ def net(events):
             total += amount
             occured.add(key)
     return total
-    # return sum(amount for key,amount in events)
 
 def state(capture, refund):
-    return "refunded" if refund else "captured"
+    if refund<0 or refund>capture:
+        return "invalid"
+    elif refund==0:
+        return "captured"
+    elif capture == refund:
+        return "refunded"
+    else:
+        return "partial"
 
 def match(ref, expected, rows):
     return "matched" if (ref,expected) in map(tuple,rows) else "missing"
