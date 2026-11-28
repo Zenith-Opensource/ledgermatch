@@ -1,13 +1,20 @@
 # Challenges
 
-This file is compulsory. Write a truthful account of the work, including places where you got stuck. A challenge can be a confusing data shape, a bug that was hard to reproduce, an unfamiliar library, or an approach that did not work.
+## Challenge 1: Duplicate payment events
+- **What happened?** The `net()` function counted duplicate payment events more than once.
+- **What did I try first?** I initially summed all event amounts without checking event IDs.
+- **How did I find the cause?** I tested the function with repeated event IDs and noticed that duplicate amounts were included.
+- **What change resolved it?** I used a set to track processed event IDs and skipped events that were already seen.
+- **What would I do differently next time?** I would check duplicate cases before writing the main logic.
 
-## Challenge 1
-- What happened?
-- What did you try first, and what did you observe?
-- How did you find the cause?
-- What change resolved it?
-- What would you do differently next time?
+## Challenge 2: Circular imports
+- **What happened?** Python raised an ImportError while importing functions from `workflows.py`.
+- **How did I find the cause?** I noticed that `workflows.py` imported from `product.py`, while `product.py` also imported from `workflows.py`.
+- **What change resolved it?** I removed the unnecessary cross-import and defined the normalization function in `workflows.py`.
+- **What would I do differently next time?** I would plan module dependencies more carefully.
 
-## Other challenges
-Add a section for each significant obstacle. If you had no major blockers, explain what you checked to confirm the work was straightforward.
+## Challenge 3: Settlement reconciliation
+- **What happened?** The `match()` function returned `missing` even when multiple settlement rows added up to the expected amount.
+- **How did I find the cause?** I inspected failing test cases and realized that the function was comparing a single row instead of summing all matching rows.
+- **What change resolved it?** I updated the logic to normalize references and calculate the total of matching settlement rows.
+- **What would I do differently next time?** I would test multiple matching rows and different reference formats earlier.

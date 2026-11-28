@@ -1,5 +1,10 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+## ChatGPT
+I used ChatGPT during development to:
+- Understand the requirements and expected behaviour of the three functions.
+- Prepare and improve project documentation.
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+I wrote and modified the code myself, using the explanations and as guidance. I ran the unit tests to verify the implementation, and all 300 tests passed.
+
+I am responsible for understanding the code and explaining the decisions made during development.

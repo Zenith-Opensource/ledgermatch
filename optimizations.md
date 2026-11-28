@@ -1,10 +1,13 @@
 # Optimizations
 
 ## Implemented
-Describe any improvement to speed, memory use, reliability, clarity, or usability. Include a before-and-after measurement if you have one; do not invent measurements.
+Used a set to avoid counting duplicate payment events.
+Improved reference matching by ignoring spaces, hyphens and letter case.
+Updated settlement matching to add amounts from all matching rows.
 
 ## Considered but not implemented
-Describe other options and why you did not implement them within the evaluation scope.
+I initially considered importing the normalized() function from product.py into workflows.py, but this caused a circular import.
+Instead, I kept the function inside workflows.py to avoid unnecessary dependencies.
 
 ## Future improvements
-List the next improvements you would make with more time, data, or production infrastructure.
+Add a new feature to make payment tracking more useful for merchants.
