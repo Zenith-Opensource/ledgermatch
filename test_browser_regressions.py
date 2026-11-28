@@ -99,7 +99,7 @@ class BrowserRegressionTests(unittest.TestCase):
         tables = product_tables(events='B,B-01,1000\nC,C-01,1000\nA,A-01,1000',
                                 settled='S-01,A,1000\nS-02,B,900\nS-03,C,300')
         self.assertEqual([row[0] for row in tables['All payments']], ['B', 'C', 'A'])
-        self.assertEqual([row[0] for row in tables['Follow-up exceptions']], ['B', 'C'])
+        self.assertEqual([row[0] for row in tables['Follow-up exceptions']], ['C', 'B'])
 
     def test_refund_boundaries_reach_rendered_review(self):
         values = example_values(refunds='A,1000,-1\nB,1000,0\nC,1000,999\nD,1000,1000\nE,1000,1001')

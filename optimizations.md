@@ -2,28 +2,22 @@
 
 ## Implemented
 
-### Correctness and reliability
+`net()` uses a set of event IDs to count first occurrences. This takes average O(n) time and O(u) extra memory for n events and u unique IDs. Distinct events with equal amounts still count. `state()` uses explicit comparisons in O(1) time and space.
 
-The existing `net()` fix counts the first occurrence of each event ID using a set. It takes average O(n) time and O(u) extra memory for n events and u unique IDs. This prevents duplicated payment and refund notifications from changing the balance while preserving distinct events with equal amounts.
+`match()` normalizes references and sums matching settlements in one scan, retaining a presence flag. One call takes O(s) time for s settlement rows, excluding string length, with constant accumulator space. Sharing `normalized()` between workflows and the product avoids inconsistent matching rules.
 
-`state()` uses explicit comparisons to separate invalid, captured, partial and fully refunded amounts. Its time and space are O(1).
+Smart Exception Triage sorts k exceptions by absolute difference in O(k log k) time. Stable ties preserve input order. All payments remains in input order, while signed amounts remain available for interpretation. The investigation explanation reads an existing computed payment row instead of recalculating financial results.
 
-`match()` normalizes references and sums matching settlements in one scan, retaining a separate presence flag. This preserves distinct equal-value lines and distinguishes missing records from present zero totals. One match takes O(s) time for s settlement rows, excluding reference-string length, and constant accumulator space.
+The interface makes totals, statuses and investigation details easier to scan while retaining integer paise and the existing input validation. Displaying `excess payout` clarifies negative differences without changing the workflow API.
 
-### Maintainability and presentation
-
-`product.py` now imports the shared `normalized()` helper from `workflows.py`; matching rules have one implementation. The product translates `excess` to the required `excess payout` label without changing the workflow contract or signed difference. Integer paise are retained throughout.
-
-### Verified improvement
-
-The same 300 supplied tests fail 244 times on reconstructed starter commit `0fc2a4f` and pass completely on the corrected workflows. The full current run passes 318 tests, including eight workflow and ten application regressions. `demo.py` processes all 6,000 supplied records. These are correctness and regression results, not performance benchmarks. No measured speed or memory improvement is claimed.
+Correctness is verified against the same 300 supplied tests: the reconstructed starter has 244 failures and the corrected workflows pass all 300. The offline demo processes all 6,000 records. Current feature and regression results are recorded in [approach.md](approach.md). No measured speed or memory improvement is claimed; test runtimes are not benchmarks.
 
 ## Considered but not implemented
 
-A lookup keyed by normalized reference could reduce repeated settlement scans for many payments. The current product loops over the data per payment and can take O(p(e+s)) work for p payment references, e events and s settlement rows, excluding string costs. A lookup would consume extra memory and require separate verification. Inputs are capped at 200 rows per textarea, so this continuation keeps the existing behavior and focused scope.
+A lookup keyed by normalized reference could reduce repeated scans for many payments. The current product can take O(p(e+s)) work for p payment references, e events and s settlement rows, excluding string costs. A lookup adds memory and more bookkeeping; the current inputs are limited to 200 rows per section. The simpler implementation remains easier to explain and verify for this evaluation.
 
-Sorting exceptions by discrepancy could help prioritization, but it would add an original feature and change the existing order. Smart Exception Triage and an Investigation Dashboard are deferred at the user's request. No feature sorting or feature-specific tests were added.
+Persistent investigation notes, database storage and deployment were not needed for these features. The dashboard explains the current submitted data; it does not create a permanent case history.
 
 ## Future improvements
 
-Complete one original feature only after defining the reviewer's need and success criteria. Add a normal and edge-case browser demonstration and regression tests, then update the submission evidence. If larger datasets become a requirement, measure the existing aggregation and a normalized lookup against the same records before choosing a performance change.
+If larger datasets become a requirement, benchmark the existing aggregation and a normalized lookup on the same inputs before changing the design. If reviewers need to share investigations over time, define note ownership and persistence before adding storage. Keep regression coverage and reproducible browser examples alongside any future changes.

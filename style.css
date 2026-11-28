@@ -1,20 +1,48 @@
 * {box-sizing:border-box}
-body {background:#f3f6f6;color:#18323c;font:16px/1.5 system-ui,sans-serif;margin:0}
-main {max-width:1180px;margin:25px auto;padding:0 20px}
-header {background:#123944;color:white;padding:22px 30px;border-radius:12px}
-h1 {font-size:38px;margin:0;letter-spacing:-1px}
-.school {font-size:12px;letter-spacing:2px;color:#a4e6d5;font-weight:700}
-header p {margin:2px 0 8px}
-.workspace {display:grid;grid-template-columns:minmax(260px,0.85fr) minmax(0,1.55fr);gap:16px;margin-top:16px;align-items:start}
-section {background:white;border:1px solid #cbd7d9;border-radius:10px;margin:0 0 14px;padding:17px 20px}
-h2 {font-size:19px;margin:0 0 12px;color:#125a55}
+body {background:#f3f5f8;color:#243448;font:15px/1.55 system-ui,sans-serif;margin:0}
+main {max-width:1320px;margin:28px auto;padding:0 24px}
+header {background:#163e47;color:white;padding:28px 32px;border-radius:16px;border-bottom:4px solid #80d6bc}
+h1 {font-size:38px;letter-spacing:-1px;margin:4px 0 8px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.school,.eyebrow {font-size:11px;letter-spacing:1.8px;font-weight:750}
+.school {color:#ace4d7;margin:0}
+.header-tag {font-size:12px;letter-spacing:0;font-weight:500;color:#d3eee6;border:1px solid #5e8a8e;border-radius:20px;padding:5px 12px}
+header>p:last-child {margin:0;color:#dceae9;max-width:700px}
+.workspace {display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+section {background:white;border:1px solid #dbe3e8;border-radius:12px;margin-bottom:18px;padding:22px;box-shadow:0 3px 12px #1b354005}
+h2 {font-size:20px;line-height:1.35;margin:0 0 12px;color:#153b43}
+.eyebrow {color:#43776d;margin:0 0 7px}
+.section-note {color:#667586;margin:0 0 16px;font-size:13px}
 label,small {display:block}
-label {font-weight:650;margin-top:10px}
-small {color:#405a62;margin:2px 0 5px}
-textarea {width:100%;resize:vertical;font:14px/1.4 monospace;border:1px solid #a5b6b8;border-radius:5px;padding:7px}
-button {background:#07675d;color:white;border:0;border-radius:5px;padding:10px 18px;margin-top:10px;font:600 15px system-ui;cursor:pointer}
+label {font-weight:650;margin-top:16px;font-size:14px}
+small {color:#667586;margin:3px 0 6px;font-size:12px}
+textarea,select {width:100%;border:1px solid #bbcbd3;border-radius:7px;background:#fbfcfd;color:#243448;padding:10px}
+textarea {resize:vertical;font:13px/1.55 ui-monospace,monospace}
+select {font:inherit}
+textarea:focus,select:focus {outline:2px solid #73c5ae;outline-offset:2px}
+button {background:#126b59;color:white;border:0;border-radius:7px;padding:11px 18px;margin-top:16px;font:600 14px system-ui;cursor:pointer}
+button:hover {background:#0b5143}
+button:focus-visible {outline:3px solid #66bba2;outline-offset:3px}
+.inputs-panel button {width:100%}
+.selection {display:flex;align-items:flex-end;gap:12px}
+.selection>div {flex:1}
+.selection label {margin-top:0}
+.selection button {white-space:nowrap;margin:0}
+.status {display:inline-block;margin:18px 0 12px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:750;background:#edf1f5;color:#46566c}
+.matched {background:#e4f4ec;color:#166044}
+.short {background:#fff2d9;color:#855510}
+.missing {background:#fce7e8;color:#9b343c}
+.excess-payout {background:#eee9fa;color:#634293}
+.breakdown {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.breakdown>div {padding:14px 16px;border:1px solid #e1e7eb;border-radius:8px;background:#f7f9fb}
+dt {color:#667586;font-size:12px}
+dd {margin:4px 0 0;font-size:26px;font-weight:700;overflow-wrap:anywhere}
+dd small {font-size:11px;font-weight:500;margin:0}
+.explanation {background:#edf6f3;border-left:3px solid #58ac93;padding:13px 16px;margin:16px 0 0;font-size:14px}
 .scroll {overflow:auto}
-table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
-th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
-th {background:#eaf3f1}
-@media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}
+table {width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+th,td {padding:11px 10px;border-bottom:1px solid #e5eaee;vertical-align:top}
+th {background:#f1f5f6;color:#4f6371;font-size:11px}
+tbody tr:hover {background:#f8fbfa}
+[role="alert"] {border-left:4px solid #be4a4a}
+@media(max-width:950px) {.workspace{grid-template-columns:290px minmax(0,1fr)}.breakdown{gap:6px}.breakdown>div{padding:12px 9px}section{padding:18px}}
+@media(max-width:760px) {.workspace{display:block}main{padding:0 12px;margin:14px auto}header{padding:22px}h1{font-size:32px;gap:10px}.selection{align-items:stretch;flex-direction:column}.breakdown{gap:7px}dd{font-size:22px}}

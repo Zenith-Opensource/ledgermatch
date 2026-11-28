@@ -23,5 +23,22 @@ def evaluate(data):
         result = 'excess payout' if status == 'excess' else status
         balances.append((ref,expected,settled,expected-settled,result))
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
-    return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
+    exceptions = sorted((row for row in balances if row[-1] != 'matched'),
+                        key=lambda row: abs(row[3]), reverse=True)
+    return [('Follow-up exceptions',headers,exceptions),
             ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
+
+
+def explain_payment(row):
+    reference, expected, settled, difference, status = row
+    summary = (f'Payment {reference}: expected {expected} paise, '
+               f'settled {settled} paise, difference {difference} paise.')
+    if status == 'missing':
+        reason = 'No matching settlement record was found.'
+    elif status == 'short':
+        reason = f'The payout is short by {difference} paise.'
+    elif status == 'excess payout':
+        reason = f'The payout exceeds the expected amount by {-difference} paise.'
+    else:
+        reason = 'The settlement total matches the expected amount.'
+    return f'{summary} {reason}'

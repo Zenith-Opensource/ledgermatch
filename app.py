@@ -6,9 +6,37 @@ from string import Template
 from urllib.parse import parse_qs
 import csv
 from io import StringIO
-from product import TITLE, PROMPT, FIELDS, evaluate
+from product import TITLE, PROMPT, FIELDS, evaluate, explain_payment
 
 ROOT = Path(__file__).resolve().parent
+
+def investigation_panel(payments, selected_ref):
+    if not payments:
+        return ''
+    selected = payments[0]
+    options = ''
+    for row in payments:
+        if row[0] == selected_ref:
+            selected = row
+    for row in payments:
+        checked = ' selected' if row[0] == selected[0] else ''
+        options += f'<option value="{escape(row[0], quote=True)}"{checked}>{escape(row[0])}</option>'
+    ref, expected, settled, difference, status = selected
+    return (
+        '<section id="investigation" aria-labelledby="investigation-title">'
+        '<p class="eyebrow">PAYMENT DETAILS</p><h2 id="investigation-title">Payment investigation dashboard</h2>'
+        '<div class="selection"><div><label for="payment">Select payment</label>'
+        f'<select id="payment" name="payment" form="ledger-form">{options}</select></div>'
+        '<button type="submit" form="ledger-form">Investigate payment</button></div>'
+        f'<p id="investigation-status" class="status {status.replace(" ", "-")}">{escape(status)}</p>'
+        '<dl class="breakdown">'
+        f'<div><dt>Expected</dt><dd>{expected}<small>paise</small></dd></div>'
+        f'<div><dt>Settled</dt><dd>{settled}<small>paise</small></dd></div>'
+        f'<div><dt>Difference</dt><dd>{difference}<small>paise</small></dd></div></dl>'
+        f'<p id="investigation-explanation" class="explanation">{escape(explain_payment(selected))}</p>'
+        '</section>'
+    )
+
 
 def render(values):
     inputs = []
@@ -24,9 +52,15 @@ def render(values):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
         tables = evaluate(datasets)
-        result = ''
+        result = investigation_panel(tables[1][2], values.get('payment'))
         for title, headers, rows in tables:
-            result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            result += '<section>'
+            if title == 'Follow-up exceptions':
+                result += '<p class="eyebrow">SMART EXCEPTION TRIAGE</p>'
+            result += '<h2>'+escape(title)+'</h2>'
+            if title == 'Follow-up exceptions':
+                result += '<p class="section-note">Largest payout differences appear first. All amounts are in paise.</p>'
+            result += '<div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
                 result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
