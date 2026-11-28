@@ -7,7 +7,19 @@ FIELDS=[
  ('settled','Settlement lines','Line ID, payment reference, settled amount (paise)','S-01,A,500\nS-02,A,500\nS-03,B,900'),
  ('refunds','Refund review','Payment reference, amount captured, cumulative refund (paise)','A,1000,0\nB,1000,200')]
 def normalized(value):
-    return value.strip().replace('-','').upper()
+    return str(value).strip().replace('-','').upper()
+
+def settlement_evidence(data, ref):
+    lines=parse(data['settled'],[str,str,int],'Settlement lines')
+    normalized_ref=normalized(ref)
+    evidence=[]
+    aggregate=0
+    for line_id,row_ref,amount in lines:
+        if normalized(row_ref)==normalized_ref:
+            evidence.append({'line_id':line_id,'reference':row_ref,'amount':amount})
+            aggregate+=amount
+    return {'found':bool(evidence),'aggregate':aggregate,'rows':evidence}
+
 def evaluate(data):
     events=parse(data['events'],[str,str,int],'Payment notifications')
     lines=parse(data['settled'],[str,str,int],'Settlement lines')

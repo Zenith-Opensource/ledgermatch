@@ -17,4 +17,23 @@ button {background:#07675d;color:white;border:0;border-radius:5px;padding:10px 1
 table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
 th,td {padding:8px;border-bottom:1px solid #dce4e4;vertical-align:top}
 th {background:#eaf3f1}
-@media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}}
+.investigation {border-top:3px solid #8db8b0}
+.exception {border:1px solid #cbd7d9;border-left-width:5px;border-radius:8px;margin:8px 0;background:#fbfcfc}
+.exception-short {border-left-color:#c58a22}
+.exception-excess {border-left-color:#b54a4a}
+.exception-missing {border-left-color:#7b8791}
+.exception summary {display:grid;grid-template-columns:minmax(130px,1fr) auto auto;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;font-weight:650}
+.exception summary > span {min-width:0}
+.status,.difference {border-radius:999px;padding:3px 9px;font-size:12px;text-align:center}
+.status.short {background:#fff2cf;color:#7a5310}
+.status.excess {background:#fde2df;color:#7e2d29}
+.status.missing {background:#e6eaec;color:#48565c}
+.difference {background:#edf3f2;color:#36545a}
+.exception-body {border-top:1px solid #dce4e4;padding:12px 14px 14px}
+.exception-summary {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.exception-summary div {background:#f3f7f6;border-radius:6px;padding:8px}
+.exception-summary dt {color:#607278;font-size:12px}
+.exception-summary dd {margin:2px 0 0;font-weight:700}
+.missing-evidence {border:1px dashed #aebbbd;border-radius:6px;padding:10px;background:#f8faf9;color:#4f6267}
+.evidence-table tfoot th {background:#dfeceb;color:#18323c}
+@media(max-width:760px){.workspace{display:block}main{padding:0 10px}header{padding:18px}.exception summary{grid-template-columns:1fr auto}.exception summary .difference{grid-column:1/-1;text-align:left}.exception-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}

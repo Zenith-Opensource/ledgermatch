@@ -6,7 +6,7 @@ from string import Template
 from urllib.parse import parse_qs
 import csv
 from io import StringIO
-from product import TITLE, PROMPT, FIELDS, evaluate
+from product import TITLE, PROMPT, FIELDS, evaluate, settlement_evidence
 
 ROOT = Path(__file__).resolve().parent
 
@@ -30,6 +30,33 @@ def render(values):
             for row in rows:
                 result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
+            if title == 'Follow-up exceptions':
+                result += '<section class="investigation"><h2>Exception investigation</h2>'
+                if not rows:
+                    result += '<p>No payment exceptions need investigation.</p>'
+                for ref, expected, settled, difference, status in rows:
+                    evidence = settlement_evidence(datasets, ref)
+                    state = escape(str(status).lower())
+                    result += '<details class="exception exception-'+state+'">'
+                    result += '<summary><span>'+escape(str(ref))+'</span>'
+                    result += '<span class="status '+state+'">'+escape(str(status))+'</span>'
+                    result += '<span class="difference">'+escape(str(difference))+' paise</span></summary>'
+                    result += '<div class="exception-body">'
+                    result += '<dl class="exception-summary">'
+                    result += '<div><dt>Expected</dt><dd>'+escape(str(expected))+' paise</dd></div>'
+                    result += '<div><dt>Settled</dt><dd>'+escape(str(settled))+' paise</dd></div>'
+                    result += '<div><dt>Difference</dt><dd>'+escape(str(difference))+' paise</dd></div>'
+                    result += '<div><dt>Status</dt><dd>'+escape(str(status))+'</dd></div>'
+                    result += '</dl>'
+                    if not evidence['found']:
+                        result += '<p class="missing-evidence">No matching settlement rows were found.</p>'
+                    else:
+                        result += '<div class="scroll evidence-scroll"><table class="evidence-table"><thead><tr><th>Line ID</th><th>Settlement reference</th><th>Amount (paise)</th></tr></thead><tbody>'
+                        for row in evidence['rows']:
+                            result += '<tr><td>'+escape(str(row['line_id']))+'</td><td>'+escape(str(row['reference']))+'</td><td>'+escape(str(row['amount']))+'</td></tr>'
+                        result += '</tbody><tfoot><tr><th colspan="2">Evidence total</th><th>'+escape(str(evidence['aggregate']))+'</th></tr></tfoot></table></div>'
+                    result += '</div></details>'
+                result += '</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
     return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
