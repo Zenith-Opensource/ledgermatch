@@ -1,13 +1,20 @@
 # Challenges
 
-This file is compulsory. Write a truthful account of the work, including places where you got stuck. A challenge can be a confusing data shape, a bug that was hard to reproduce, an unfamiliar library, or an approach that did not work.
+## Challenge 1: Mapping finance terminology to function contracts
 
-## Challenge 1
-- What happened?
-- What did you try first, and what did you observe?
-- How did you find the cause?
-- What change resolved it?
-- What would you do differently next time?
+- **What happened?** The project guides use payment domain terms—*capture notification*, *settlement*, *reconciliation*, *net*, and *signed amount (paise)*—and it was not immediately obvious how each term mapped to the functions in `workflows.py`.
+- **What did I try first, and what did I observe?** After reading `README.md` once, I still could not clearly separate which rules belonged to which function or how `product.py` combined them.
+- **How did I find the cause?** I worked through the default Payment `A` and Payment `B` example from `product.py` by hand and traced each step from input rows to the three output tables (`Follow-up exceptions`, `All payments`, and `Refund review`).
+- **What change resolved it?** Before editing any code, I wrote down a plain input/output summary for each of the three functions (`net()`, `state()`, and `match()`) and verified how `evaluate()` calls them.
+- **What would I do differently next time?** Trace the repository's concrete example by hand before reading or modifying code.
 
-## Other challenges
-Add a section for each significant obstacle. If you had no major blockers, explain what you checked to confirm the work was straightforward.
+## Verification and boundary checks
+
+No other major blockers occurred while fixing the three workflows. To confirm the fixes were complete and free of edge-case regressions, I checked:
+
+- **Target tests and full suite:** Verified `python3 -m unittest discover -v` passes all 300 supplied tests (`test_contract.py`, `test_extended_contract.py`, and `test_scale_contract.py`).
+- **Offline dataset:** Ran `python3 demo.py` across all 6,000 records in `data.jsonl` (`2,000` each for `net`, `state`, and `match`).
+- **Hand-checked boundary cases:**
+  - `net()`: repeated event IDs with negative refunds, and distinct event IDs sharing the same amount (`[("a", 500), ("b", 500)]` -> `1000`).
+  - `state()`: boundary values `-1` (`invalid`), `0` (`captured`), `1` (`partial`), `999` (`partial`), `1000` (`refunded`), and `1001` (`invalid`) for a capture of `1000`.
+  - `match()`: empty settlement list vs. a legitimate zero-amount settlement row (`match("tx-3", 0, [("TX3", 0)])` -> `"matched"`), case/hyphen/whitespace differences, and multi-row aggregation (`500 + 500` -> `"matched"`).
