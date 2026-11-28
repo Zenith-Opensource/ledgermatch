@@ -25,3 +25,10 @@ def evaluate(data):
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
     return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
             ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
+
+def lookup(data, query):
+    ref = normalized(query)
+    refunds = parse(data['refunds'], [str, whole, int], 'Refund review')
+    rows = [(r, c, v, c - v, state(c, v)) for r, c, v in refunds if normalized(r) == ref]
+    headers = ['Payment', 'Captured (paise)', 'Refunded (paise)', 'Remaining (paise)', 'Refund state']
+    return ('Search result', headers, rows)

@@ -6,7 +6,7 @@ from string import Template
 from urllib.parse import parse_qs
 import csv
 from io import StringIO
-from product import TITLE, PROMPT, FIELDS, evaluate
+from product import TITLE, PROMPT, FIELDS, evaluate, lookup
 
 ROOT = Path(__file__).resolve().parent
 
@@ -16,6 +16,10 @@ def render(values):
         value = values.get(key, example)
         inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
                       f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" required>{escape(value)}</textarea>')
+    inputs.insert(0, f'<label for="search">Search payment</label><small>Type a payment reference to see captured and refunded</small>'
+                f'<input type="text" id="search" name="search" value="{escape(values.get("search", ""))}">'
+                f'<button type="submit">Search</button>')
+    
     try:
         datasets = {}
         for key, label, _, example in FIELDS:
@@ -24,6 +28,9 @@ def render(values):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
         tables = evaluate(datasets)
+        query = values.get('search', '').strip()
+        if query:
+            tables = [lookup(datasets, query)] + tables
         result = ''
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
