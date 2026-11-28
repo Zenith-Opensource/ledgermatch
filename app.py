@@ -6,33 +6,99 @@ from string import Template
 from urllib.parse import parse_qs
 import csv
 from io import StringIO
+from itertools import zip_longest
 from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
+PAYMENT_STATUSES = ("matched", "short", "missing", "excess payout")
 
-def render(values):
+
+def render_entry_row(key, columns, row):
+    cells = []
+    for index, column in enumerate(columns):
+        value = row[index] if index < len(row) else ""
+        number = ' type="number" step="1"' if column.endswith("(paise)") else ""
+        cells.append(
+            f'<label class="entry-field"><span>{escape(column)}</span>'
+            f'<input name="{key}-{index}"{number} value="{escape(value)}" '
+            f'aria-label="{escape(column)}" required></label>'
+        )
+    return (
+        '<div class="entry-row">' + "".join(cells)
+        + '<button type="button" class="secondary remove-row" aria-label="Remove row">&times;</button></div>'
+    )
+
+
+def render_entry_box(key, label, columns, rows):
+    entries = "".join(render_entry_row(key, columns, row) for row in (rows or [[]]))
+    blank_row = render_entry_row(key, columns, [])
+    return (
+        f'<div class="input-box entry-box" role="group" aria-label="{escape(label)}">'
+        f'<h3>{escape(label)}</h3>'
+        f'<div class="entry-rows">{entries}</div>'
+        f'<template>{blank_row}</template>'
+        '<button type="button" class="secondary add-row"><span aria-hidden="true">+</span> Add row</button></div>'
+    )
+
+
+def render(values, *, form=None):
+    form = form or {}
+    reference = values.get("filter_reference", "")
+    status = values.get("filter_status", "")
+    amount_text = values.get("filter_amount", "")
+    if values.get("clear_filters") == "1":
+        reference = status = amount_text = ""
+
+    status_options = ['<option value="">Any status</option>']
+    for choice in PAYMENT_STATUSES:
+        selected = " selected" if choice == status else ""
+        status_options.append(f'<option value="{choice}"{selected}>{choice.capitalize()}</option>')
+
     inputs = []
-    for key, label, hint, example in FIELDS:
-        value = values.get(key, example)
-        inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
-                      f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" required>{escape(value)}</textarea>')
+    datasets = {}
+    input_error = None
+    for key, label, columns, example in FIELDS:
+        submitted = [form.get(f"{key}-{index}", []) for index in range(len(columns))]
+        try:
+            if any(submitted):
+                rows = list(zip_longest(*submitted, fillvalue=""))
+            else:
+                rows = list(csv.reader(StringIO(values.get(key, example).strip()), strict=True))
+        except csv.Error as error:
+            rows = []
+            input_error = input_error or f"{label}: {error}."
+        if not 1 <= len(rows) <= 200 or any(not row or any(not value.strip() for value in row) for row in rows):
+            input_error = input_error or f"{label}: enter 1 to 200 complete rows."
+        datasets[key] = rows
+        inputs.append(render_entry_box(key, label, columns, rows[:200]))
     try:
-        datasets = {}
-        for key, label, _, example in FIELDS:
-            rows = list(csv.reader(StringIO(values.get(key, example).strip()), strict=True))
-            if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
-                raise ValueError(f'{label}: enter 1 to 200 complete rows.')
-            datasets[key] = rows
-        tables = evaluate(datasets)
+        try:
+            amount = int(amount_text) if amount_text.strip() else None
+        except ValueError:
+            raise ValueError("Filter amount must be a whole number in paise.") from None
+        if input_error:
+            raise ValueError(input_error)
+        tables = evaluate(datasets, reference=reference, status_filter=status, amount=amount)
         result = ''
         for title, headers, rows in tables:
-            result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            result += '<section><h2>' + escape(title) + '</h2>'
+            if title == "Follow-up exceptions":
+                result += '<p class="table-note">Largest difference first</p>'
+            result += '<div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
                 result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
-    except (ValueError, csv.Error) as e:
+    except ValueError as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
-    return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
+    return Template((ROOT / "index.html").read_text(encoding="utf-8")).substitute(
+        title=TITLE,
+        prompt=PROMPT,
+        fields="".join(inputs),
+        reference=escape(reference),
+        status_options="".join(status_options),
+        amount=escape(amount_text),
+        result=result,
+    )
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self, data, content_type):
@@ -60,7 +126,8 @@ class Handler(BaseHTTPRequestHandler):
             values=parse_qs(self.rfile.read(size).decode(),keep_blank_values=True)
         except (ValueError,UnicodeError):
             return self.send_error(400)
-        self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
+        page = render({key: items[0] for key, items in values.items()}, form=values)
+        self.respond(page.encode(), "text/html; charset=utf-8")
 
 if __name__=='__main__':
     import argparse

@@ -29,3 +29,35 @@ Reproduce with python3 -m unittest -v from the track directory. Inspect the fail
 ## Browser acceptance and original feature
 
 Show net payments, refund states and settlement exceptions with expected and actual totals. Verify the workflow with the browser starter and add one original feature. Record a normal case and an edge case with expected and observed results.
+
+## Implementation notes
+
+### 1. Prevent duplicate postings
+
+A repeated event ID previously raised A's expected amount to 2,000 paise.
+Tracking seen IDs gives the correct 1,000. The targeted run passed 3 tests.
+[Browser and test evidence](evidence/01-event-postings/).
+
+### 2. Classify refunds and reversals
+
+A refund of 200 against a capture of 1,000 now shows partial. Negative
+and excessive refunds show invalid. Five targeted tests passed.
+[Browser and test evidence](evidence/02-refund-states/).
+
+### 3. Reconcile settlement records
+
+The matcher now adds all rows for the normalized reference and reports
+missing, matched, short or excess. With the default browser input, A
+matches and only B is short. Discovery after the three fixes passed 312 tests.
+[Browser and test evidence](evidence/03-settlement-matching/).
+
+## Added review features
+
+Smart Exception Triage orders Follow-up exceptions by the size of the
+payment difference. Payment filters combine reference, status, and exact
+amount matches. The browser demo confirmed that C102 and C103 tie at
+300 paise and stay ahead of B at 100 paise. Running the three filters
+together finds C102, and an unknown reference shows an empty result.
+Each payment, settlement, and refund row has its own field boxes and
+controls to add or remove a row. The [README](README.md#try-both-features)
+has the sample inputs.

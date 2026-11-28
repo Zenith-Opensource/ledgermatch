@@ -1,5 +1,74 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$title | Zenith School of AI</title><link rel="stylesheet" href="/style.css"></head>
-<body><main><header><p class="school">ZENITH SCHOOL OF AI</p><h1>$title</h1><p>$prompt</p></header>
-<div class="workspace"><section><h2>Inputs</h2><form method="post" action="/">$fields<button type="submit">Run example</button></form></section>
-<article aria-label="Results">$result</article></div></main></body></html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>$title | Zenith School of AI</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+    <header>
+        <p class="school">Zenith School of AI</p>
+        <h1>$title</h1>
+        <p>$prompt</p>
+    </header>
+    <form class="workspace" method="post" action="/">
+        <section aria-labelledby="inputs-heading">
+            <div class="input-heading">
+                <h2 id="inputs-heading">Inputs</h2>
+                <button type="submit">Run example</button>
+            </div>
+            <div class="input-fields">$fields</div>
+        </section>
+        <article aria-label="Results">
+            <section aria-labelledby="filters-heading">
+                <h2 id="filters-heading">Payment filters</h2>
+                <div class="filter-fields">
+                    <div class="input-box">
+                        <label for="filter_reference">Reference</label>
+                        <input id="filter_reference" name="filter_reference" value="$reference">
+                    </div>
+                    <div class="input-box">
+                        <label for="filter_status">Status</label>
+                        <select id="filter_status" name="filter_status">$status_options</select>
+                    </div>
+                    <div class="input-box">
+                        <label for="filter_amount">Amount (paise)</label>
+                        <input id="filter_amount" name="filter_amount" type="number" step="1"
+                               value="$amount" aria-describedby="amount-hint">
+                    </div>
+                </div>
+                <small id="amount-hint">Amount matches an expected amount, a settled amount, or a signed difference.</small>
+                <div class="filter-actions">
+                    <button type="submit">Apply filters</button>
+                    <button type="submit" class="secondary" name="clear_filters" value="1" formnovalidate>Clear filters</button>
+                </div>
+            </section>
+            $result
+        </article>
+    </form>
+</main>
+<script>
+    document.querySelectorAll(".entry-box").forEach((box) => {
+        const rows = box.querySelector(".entry-rows");
+        const template = box.querySelector("template");
+        const add = box.querySelector(".add-row");
+        add.disabled = rows.childElementCount >= 200;
+        add.addEventListener("click", () => {
+            rows.append(template.content.cloneNode(true));
+            rows.lastElementChild.querySelector("input").focus();
+            add.disabled = rows.childElementCount >= 200;
+        });
+        rows.addEventListener("click", (event) => {
+            const remove = event.target.closest(".remove-row");
+            if (remove && rows.childElementCount > 1) {
+                remove.closest(".entry-row").remove();
+                add.disabled = false;
+                add.focus();
+            }
+        });
+    });
+</script>
+</body>
+</html>

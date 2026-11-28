@@ -1,5 +1,26 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+## 1. Prevent duplicate postings
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+An AI coding assistant helped review the assignment and verify the local
+set-based `net()` draft. It added tests for equal-valued refunds with different
+IDs, a retried refund, and an empty event list. The original failure was
+reproduced on `main`, and the browser and tests were run again after the fix.
+The evidence records the observed results.
+
+## 2. Classify refunds and reversals
+
+An AI coding assistant helped implement the refund boundaries and verify
+the original function signature. It ran the failing starter cases, the new
+boundary checks, and the browser example with zero, partial, full,
+negative and excessive refunds.
+
+## 3. Reconcile settlement records
+
+An AI coding assistant helped implement the shared normalization, payout
+total and presence checks. It added tests and verified the default
+example, zero and missing rows, excess payouts and form validation.
+It also prepared the documentation and pull request. Final discovery
+passed all 300 supplied tests and 12 added tests.
+
+AI helped update the UI with separate input boxes, row controls, and clearer buttons.

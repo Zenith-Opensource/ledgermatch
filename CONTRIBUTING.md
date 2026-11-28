@@ -21,3 +21,12 @@
 | **Total** | **100** | |
 
 Code-only submissions are incomplete. Include the root documentation and evidence needed for a mentor to reproduce your work.
+
+## Evidence for the review features
+
+Show the triage order and a search with filters in the running browser.
+Include a tie or empty search as a boundary case. The assignment asks
+for at least one original feature. This submission includes both review
+features and their tests in `test_review_features.py`. The [README demo](README.md#try-both-features)
+gives the inputs and expected results. The [feature screenshots](evidence/04-review-features/)
+show the individual input fields, triage order, and combined filters.

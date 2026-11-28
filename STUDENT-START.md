@@ -8,3 +8,11 @@
 6. Complete the documentation and open one PR from your fork branch to `Zenith-Opensource/ledgermatch:main`. Follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
 If port 8765 is busy, run `python3 app.py --port 8766` and open http://127.0.0.1:8766.
+
+## Demo the review features
+
+Use **Add row** to enter each example in the individual boxes. Follow the
+[README example](README.md#try-both-features) to show the biggest
+exceptions first, then find a payment using the filters. Show the tie
+between C102 and C103 and an empty search. Run the full suite to confirm
+321 tests pass with both features and the individual input boxes.
