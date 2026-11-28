@@ -1,7 +1,7 @@
 
 import unittest
 import workflows
-
+import product
 
 class WorkflowRegressionTests(unittest.TestCase):
 
@@ -30,5 +30,63 @@ class WorkflowRegressionTests(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
+class ProductFollowUpNoteTests(unittest.TestCase):
+
+    def setUp(self):
+        self.data = {
+            'events': [
+                ['A', 'A-01', '1000'],
+                ['A', 'A-01', '1000'],
+                ['B', 'B-01', '1000']
+            ],
+
+            'settled': [
+                ['S-01', 'A', '500'],
+                ['S-02', 'A', '500'],
+                ['S-03', 'B', '900']
+            ],
+
+            'refunds': [
+                ['A', '1000', '0'],
+                ['B', '1000', '200']
+            ],
+
+            'notes': [
+                ['B', 'Contact the gateway']
+            ]
+        }
+
+    def test_note_attached_to_correct_payment(self):
+        tables = product.evaluate(self.data)
+
+        exceptions = tables[0][2]
+
+        self.assertEqual(
+            exceptions[0][-1],
+            'Contact the gateway'
+        )
+
+    def test_empty_notes_are_allowed(self):
+        self.data['notes'] = []
+
+        tables = product.evaluate(self.data)
+
+        all_payments = tables[1][2]
+
+        self.assertEqual(len(all_payments), 2)
+        self.assertEqual(all_payments[1][-1], '')
+
+    def test_unknown_payment_reference_is_rejected(self):
+        self.data['notes'] = [['Z', 'Unknown payment']]
+
+        with self.assertRaises(ValueError):
+            product.evaluate(self.data)
+
+    def test_duplicate_notes_are_rejected(self):
+        self.data['notes'] = [
+            ['B', 'First note'],
+            ['B', 'Second note']
+        ]
+
+        with self.assertRaises(ValueError):
+            product.evaluate(self.data)
