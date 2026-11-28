@@ -23,7 +23,10 @@ def norm(ref):
 
 def match(ref, expected, rows):
     target = norm(ref)
-    found = [amount for r, amount in rows if norm(r) == target]
+    found = []                      
+    for r, amount in rows:          
+        if norm(r) == target:       
+            found.append(amount)    
     if not found:
         return "missing"
     paid = sum(found)
