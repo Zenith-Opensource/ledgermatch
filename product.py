@@ -1,4 +1,4 @@
-from workflows import net, state, match
+from workflows import net, state, match, reconcile
 from inputs import parse,whole
 TITLE='LedgerMatch'
 PROMPT='Close the campus shop ledger. Find the payout that still needs a follow-up.'
@@ -17,11 +17,23 @@ def evaluate(data):
     if any(cap==0 for _,cap,_ in refunds):
         raise ValueError('Refund review: capture must be positive')
     rows=[(ref,amount) for _,ref,amount in lines]
+    refund_map={normalized(r):(c,v) for r,c,v in refunds}
     balances=[]
+    summaries=[]
     for ref in dict.fromkeys(normalized(r) for r,_,_ in events):
-        expected=net([(k,a) for r,k,a in events if normalized(r)==ref])
+        ref_events=[(k,a) for r,k,a in events if normalized(r)==ref]
+        expected=net(ref_events)
         settled=sum(a for r,a in rows if normalized(r)==ref)
         balances.append((ref,expected,settled,expected-settled,match(ref,expected,rows)))
+        _,ref_amt=refund_map.get(ref,(0,0))
+        summaries.append(reconcile(ref,ref_events,ref_amt,rows))
+    totals=[(
+        sum(s['captured'] for s in summaries),
+        sum(refund_map.get(s['ref'].upper(),(0,0))[1] for s in summaries),
+        sum(a for r,a in rows if normalized(r) in {s['ref'].upper() for s in summaries}),
+        sum(1 for r in balances if r[-1]!='matched'),
+    )]
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
     return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
-            ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
+            ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds]),
+            ('Ledger totals',['Total captured (paise)','Total refunded (paise)','Total settled (paise)','Unreconciled count'],totals)]
