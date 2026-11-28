@@ -22,6 +22,12 @@ def evaluate(data):
         expected=net([(k,a) for r,k,a in events if normalized(r)==ref])
         settled=sum(a for r,a in rows if normalized(r)==ref)
         balances.append((ref,expected,settled,expected-settled,match(ref,expected,rows)))
+    total_expected=sum(r[1] for r in balances)
+    total_settled=sum(r[2] for r in balances)
+    exceptions=[r for r in balances if r[-1]!='matched']
+    summary_rows=[(len(balances),len(balances)-len(exceptions),len(exceptions),total_expected,total_settled,total_expected-total_settled)]
+    summary_headers=['Total payments','Matched','Exceptions','Expected (paise)','Settled (paise)','Net difference (paise)']
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
-    return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
+    return [('Summary',summary_headers,summary_rows),
+            ('Follow-up exceptions',headers,exceptions),
             ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]

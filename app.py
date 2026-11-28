@@ -27,8 +27,16 @@ def render(values):
         result = ''
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
+            statuses={'matched','short','excess','missing','captured','partial','refunded','invalid'}
             for row in rows:
-                result += '<tr>'+''.join('<td>'+escape(str(v))+'</td>' for v in row)+'</tr>'
+                cells=[]
+                for v in row:
+                    text=escape(str(v))
+                    if text in statuses:
+                        cells.append(f'<td><span class="badge badge-{text}">{text}</span></td>')
+                    else:
+                        cells.append(f'<td>{text}</td>')
+                result += '<tr>'+''.join(cells)+'</tr>'
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
