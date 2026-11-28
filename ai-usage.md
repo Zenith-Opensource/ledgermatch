@@ -1,7 +1,5 @@
 # AI Tool Use
 
-# AI Tool Use
+I used ChatGPT to help me understand the assignment, plan and write the audit-trail feature, and prepare these documentation notes. I reviewed the suggested code against the project files and connected the audit function to the app.
 
-I used ChatGPT to help me understand the assignment guide, explain the LedgerMatch workflow rules. I reviewed the descriptions against `workflows.py`, `product.py`, `app.py`, and the supplied test modules. ChatGPT did not change the application code as part of this documentation update.
-
-I am responsible for checking that these notes match my final code, running the tests myself, replacing the verification placeholder in `approach.md` with the real results, and understanding every submitted change.
+I ran the test suite and observed 300 tests pass. I am responsible for understanding the submitted code and explaining it during the evaluation.

@@ -1,12 +1,14 @@
 # Challenges
 
+## Challenge: Distinguishing duplicate notifications from separate settlement rows
+Repeated notifications with the same event ID should count once, but separate settlement rows must all count, even when their amounts are equal. The workflows use event IDs to identify duplicate notifications and total all matching settlement rows.
 
-## Challenge 1: Distinguishing duplicate events from separate settlement rows
-- **What happened?** Repeated payment notifications should count once, but separate settlement rows must all count, even when their amounts are identical. Deduplicating by amount would therefore give the wrong result for one of these workflows.
-- **What I checked first:** I compared the issue rules and sample rows, paying attention to the event IDs and settlement line IDs rather than just the amounts.
-- **How I identified the cause:** Event IDs represent notification identity. Settlement row identities are already unique upstream, so the settlement workflow should include every matching row. A matching row with a zero amount must also be distinguishable from no matching row.
-- **What the code does:** `net()` tracks event IDs and counts only their first occurrence. `match()` totals all matching settlement rows and uses a `found` flag to identify the `missing` case.
-- **What I would do next time:** Add or run focused regression cases for a repeated event ID, two different IDs with equal amounts, multiple equal-value settlement rows, and a present zero-value settlement row. Record the actual test output after running them.
+## Edge cases considered
+- Different event IDs with equal amounts are counted separately.
+- A refund of zero is captured; a partial refund is partial; a full refund is refunded.
+- Negative or excessive refunds are invalid.
+- Settlement references can differ in case, hyphens, or outer spaces.
+- No matching settlement row is missing, while multiple matching rows are added together.
 
-## Other challenges
-Reference formatting and refund boundaries also need careful checks. `match()` normalizes case, hyphens, and outer spaces; `state()` rejects non-positive captures and refunds outside the range from zero through the capture. The supplied contract tests cover these workflow rules. Record any additional obstacle you personally encounter here rather than adding a challenge that did not happen.
+## Next improvement
+The local audit log is useful for a classroom demo, but it is not tamper-proof or a formal compliance system.
