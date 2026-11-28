@@ -9,7 +9,18 @@ def net(events):
     return total
 
 def state(capture, refund):
-    return "refunded" if refund else "captured"
+    if refund < 0 or refund > capture:
+        return "invalid"
+
+    elif refund == 0:
+        return "captured"
+
+    elif refund == capture:
+        return "refunded"
+
+    else:
+        return "partial"
+    
 
 def match(ref, expected, rows):
     return "matched" if (ref,expected) in map(tuple,rows) else "missing"
