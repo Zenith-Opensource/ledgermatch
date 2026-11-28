@@ -12,16 +12,50 @@ def evaluate(data):
     events=parse(data['events'],[str,str,int],'Payment notifications')
     lines=parse(data['settled'],[str,str,int],'Settlement lines')
     refunds=parse(data['refunds'],[str,whole,int],'Refund review')
+
     if len({i for i,_,_ in lines})!=len(lines):
         raise ValueError('Settlement line IDs must be unique')
+
     if any(cap==0 for _,cap,_ in refunds):
         raise ValueError('Refund review: capture must be positive')
+
     rows=[(ref,amount) for _,ref,amount in lines]
+
     balances=[]
+
     for ref in dict.fromkeys(normalized(r) for r,_,_ in events):
         expected=net([(k,a) for r,k,a in events if normalized(r)==ref])
         settled=sum(a for r,a in rows if normalized(r)==ref)
-        balances.append((ref,expected,settled,expected-settled,match(ref,expected,rows)))
-    headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
-    return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
-            ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
+
+        balances.append(
+            (ref,expected,settled,expected-settled,match(ref,expected,rows))
+        )
+
+    headers=[
+        'Payment',
+        'Expected (paise)',
+        'Settled (paise)',
+        'Difference (paise)',
+        'Result'
+    ]
+
+    exceptions=[r for r in balances if r[-1]!='matched']
+
+    matched_count=sum(1 for r in balances if r[-1]=='matched')
+    follow_up_count=len(exceptions)
+    outstanding=sum(abs(r[3]) for r in exceptions)
+
+    summary=[
+        ('Payments reviewed',len(balances)),
+        ('Matched',matched_count),
+        ('Follow-up required',follow_up_count),
+        ('Outstanding amount (paise)',outstanding)
+    ]
+
+    return [
+        ('Reviewer Summary',['Metric','Value'],summary),
+        ('Follow-up exceptions',headers,exceptions),
+        ('All payments',headers,balances),
+        ('Refund review',['Payment','Refund state'],
+         [(r,state(c,v)) for r,c,v in refunds])
+    ]
