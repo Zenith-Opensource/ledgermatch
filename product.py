@@ -5,7 +5,8 @@ PROMPT='Close the campus shop ledger. Find the payout that still needs a follow-
 FIELDS=[
  ('events','Payment notifications','Payment reference, event ID, signed amount (paise)','A,A-01,1000\nA,A-01,1000\nB,B-01,1000'),
  ('settled','Settlement lines','Line ID, payment reference, settled amount (paise)','S-01,A,500\nS-02,A,500\nS-03,B,900'),
- ('refunds','Refund review','Payment reference, amount captured, cumulative refund (paise)','A,1000,0\nB,1000,200')]
+ ('refunds','Refund review','Payment reference, amount captured, cumulative refund (paise)','A,1000,0\nB,1000,200'),
+ ('notes','Investigation notes (optional)','Payment reference, note. Add one row per note.','')]
 def normalized(value):
     return value.strip().replace('-','').upper()
 def evaluate(data):
@@ -23,5 +24,10 @@ def evaluate(data):
         settled=sum(a for r,a in rows if normalized(r)==ref)
         balances.append((ref,expected,settled,expected-settled,match(ref,expected,rows)))
     headers=['Payment','Expected (paise)','Settled (paise)','Difference (paise)','Result']
-    return [('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
+    tables=[('Follow-up exceptions',headers,[r for r in balances if r[-1]!='matched']),
             ('All payments',headers,balances),('Refund review',['Payment','Refund state'],[(r,state(c,v)) for r,c,v in refunds])]
+    raw_notes=data.get('notes',[])
+    if raw_notes:
+        notes=parse(raw_notes,[str,str],'Investigation notes')
+        tables.append(('Investigation notes',['Payment','Note'],[(r.strip(),note.strip()) for r,note in notes if note.strip()]))
+    return tables
