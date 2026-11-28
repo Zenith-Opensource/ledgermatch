@@ -21,3 +21,30 @@ For one merchant and currency, match the reference ignoring case, hyphens and ou
 ## Your contribution
 
 Fix the three workflows and build one original feature using HTML/CSS and Python. Keep the supplied tests intact and add regression tests. Follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [issue briefs](ISSUES.md).
+
+
+---
+
+## Exception Investigation Center & Reconciliation Insights Dashboard
+
+### Routes & Endpoints
+- `GET /` and `POST /` — Existing CSV reconciliation workbench (preserved).
+- `GET /exceptions` — **Exception Investigation Center** UI (overview strip, URL-synced search/filter/sort, slide-over detail panel, append-only notes & status transitions).
+- `GET /insights` — **Reconciliation Insights Dashboard** UI (KPIs, interactive SVG donut, Expected vs Settled bars, performance summary, deterministic rule-based insights, priority-ranked Needs Attention queue, recent activity).
+- `GET /api/exceptions` — Filtered/sorted reconciliation queue and single-source-of-truth overview counts (`?q=&type=&status=&sort=&dir=&include_matched=`).
+- `GET /api/exceptions/<ref>` — Detail view and append-only history for a normalized reference.
+- `POST /api/exceptions/<ref>/status` — Server-validated status transition (`open -> investigating -> resolved`, `investigating -> open`, `resolved -> open`).
+- `POST /api/exceptions/<ref>/notes` — Append-only note (trimmed, 1–1,000 chars, consecutive duplicate protection).
+- `GET /api/analytics` — All Insights Dashboard metrics computed by `analytics_core.py`.
+
+### Persistence & Storage
+- Investigation statuses and append-only history are stored locally in stdlib SQLite at `investigations.db` (ignored via `.gitignore`).
+- `data.jsonl` is treated as read-only and never modified.
+- On startup, corrupt `investigations.db` files are automatically backed up to `investigations.db.bak` and replaced with a clean schema + visible UI warning.
+
+### Running & Testing
+```bash
+python3 app.py              # http://127.0.0.1:8765 (use --port 8766 if busy)
+python3 -m unittest discover -v
+python3 demo.py
+```

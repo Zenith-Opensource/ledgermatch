@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reconciliation Insights | LedgerMatch</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="insights">
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <p class="school">ZENITH SCHOOL OF AI</p>
+        <p class="brand-title">LedgerMatch</p>
+        <p class="brand-subtitle">Reconciliation Insights Dashboard</p>
+      </div>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Workbench</a>
+        <a class="nav-link" href="/exceptions">Exceptions</a>
+        <a class="nav-link" href="/insights" aria-current="page">Insights</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="page-intro">
+      <div>
+        <h1 class="page-title">Reconciliation Insights</h1>
+        <p class="page-desc">Deterministic KPIs, variance breakdown, priority queue, and investigation activity over distinct normalized references.</p>
+      </div>
+      <a class="btn btn-primary" href="/exceptions">Open Exception Center</a>
+    </div>
+
+    <div id="recovery-banner" class="alert-banner hidden" role="alert"></div>
+
+    <section id="kpi-grid" class="kpi-grid" aria-label="Key reconciliation metrics"></section>
+
+    <div class="insights-grid-2">
+      <section class="card-section" aria-label="Exception breakdown chart">
+        <div class="section-head">
+          <h2 class="section-title">Reconciliation Breakdown</h2>
+          <span class="section-meta">Click a segment to open filtered Center</span>
+        </div>
+        <div class="donut-wrap">
+          <svg id="donut-chart" class="donut-svg" viewBox="0 0 220 220" role="img" aria-label="Reconciliation category breakdown"></svg>
+          <ul id="donut-legend" class="legend-list"></ul>
+        </div>
+      </section>
+
+      <section class="card-section" aria-label="Expected versus settled comparison">
+        <div class="section-head">
+          <h2 class="section-title">Expected vs Settled</h2>
+          <span id="net-variance-label" class="section-meta"></span>
+        </div>
+        <div id="evs-bars" class="bar-rows"></div>
+        <p id="evs-explanation" class="page-desc" style="margin-top: 14px;"></p>
+      </section>
+    </div>
+
+    <section class="card-section" aria-label="Reconciliation performance">
+      <div class="section-head">
+        <h2 class="section-title">Performance Summary</h2>
+        <span class="section-meta">Resolved exceptions stay counted as exceptions and never convert to matched</span>
+      </div>
+      <div id="performance-grid" class="perf-grid"></div>
+    </section>
+
+    <div class="insights-grid-2">
+      <section class="card-section" aria-label="Data-backed insights">
+        <div class="section-head">
+          <h2 class="section-title">Rule-Based Insights</h2>
+          <span class="section-meta">Deterministic, ranked by impact</span>
+        </div>
+        <div id="insights-list" class="insight-cards"></div>
+      </section>
+
+      <section class="card-section" aria-label="Needs attention priority queue">
+        <div class="section-head">
+          <h2 class="section-title">Needs Attention</h2>
+          <span class="section-meta">Ranked: Missing &gt; Short &gt; Excess, then difference magnitude</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Reference</th>
+                <th scope="col">Priority</th>
+                <th scope="col">Type</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="num">Difference</th>
+              </tr>
+            </thead>
+            <tbody id="attention-tbody"></tbody>
+          </table>
+        </div>
+        <p id="attention-empty" class="section-meta hidden">No unresolved exceptions require attention.</p>
+      </section>
+    </div>
+
+    <section class="card-section" aria-label="Recent investigation activity">
+      <div class="section-head">
+        <h2 class="section-title">Recent Investigation Activity</h2>
+        <span class="section-meta">Append-only audit log</span>
+      </div>
+      <ul id="recent-activity-list" class="history-list"></ul>
+      <p id="recent-activity-empty" class="section-meta hidden">No investigation activity has been recorded yet.</p>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
