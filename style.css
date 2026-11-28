@@ -146,3 +146,35 @@ button:disabled { opacity: .45; cursor: not-allowed; filter: none; box-shadow: n
 .results-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 14px; padding:13px 16px; border:1px solid var(--line); border-radius:14px; background:rgba(13,20,38,.86); color:var(--muted); font-size:13px; }
 .summary-note { margin:8px 4px 16px; color:var(--muted); font-size:12px; }
 @media (max-width:620px) { .results-actions { align-items:flex-start; flex-direction:column; } .results-actions .secondary { width:100%; } }
+
+
+
+body { font-family: 'DM Sans', sans-serif; }
+h1, h2, h3, button { font-family: 'Manrope', sans-serif; }
+
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  :root { color-scheme: light; --text: #172033; --muted: #526078; --line: #d7deea; --panel: #ffffff; --panel-soft: #f4f7fb; --cyan: #087e9b; --mint: #12805c; --violet: #6941a5; --pink: #a83d70; --danger: #b42335; }
+  html, body { background: #fff !important; color: #172033 !important; font-family: 'DM Sans', sans-serif; }
+  body { min-height: 0; }
+  body::before, body::after { display: none !important; }
+  main { width: 100%; max-width: none; margin: 0; padding: 0; }
+  header { padding: 0 0 14px; border-bottom: 2px solid #d7deea; }
+  header h1 { color: #101828; font-family: 'Manrope', sans-serif; }
+  header p { color: #526078; }
+  .school { letter-spacing: .12em; color: #087e9b; }
+  .workspace { display: block; }
+  .workspace > section, .results-actions, button { display: none !important; }
+  #results { display: block; width: 100%; margin: 16px 0 0; padding: 0; border: 0; box-shadow: none; background: #fff; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .metric, article section, table { break-inside: avoid; page-break-inside: avoid; }
+  .metric, article section { background: #fff !important; border: 1px solid #d7deea !important; box-shadow: none !important; }
+  .metric-label, .summary-note, th { color: #526078 !important; }
+  .metric-value { color: #101828 !important; }
+  article section { margin: 12px 0; padding: 12px; }
+  h2, h3 { font-family: 'Manrope', sans-serif; color: #101828 !important; break-after: avoid; page-break-after: avoid; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { color: #172033 !important; border-color: #d7deea !important; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  a { color: #087e9b; text-decoration: none; }
+}

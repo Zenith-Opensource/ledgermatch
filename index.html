@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080b16">
   <title>$title | Zenith School of AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -31,8 +34,8 @@
         </div>
         <p class="summary-note">Open variance adds up the absolute short and excess balances, so overpayments cannot hide underpayments.</p>
         <div class="results-actions">
-          <span>Share a portable copy of this reconciliation</span>
-          <button type="button" class="secondary" id="export-report">Export report CSV</button>
+          <span>Download a print-ready copy of this reconciliation</span>
+          <button type="button" class="secondary" id="export-report">Export reconciliation PDF</button>
         </div>
         $result
       </article>
@@ -55,33 +58,7 @@
 
       const exportButton = document.querySelector('#export-report');
       exportButton.disabled = sections.length === 0;
-      exportButton.addEventListener('click', () => {
-        const lines = [];
-        for (const section of sections) {
-          const title = section.querySelector('h2')?.textContent.trim() ?? 'Results';
-          const table = section.querySelector('table');
-          if (!table) continue;
-          const headers = [...table.querySelectorAll('thead th')].map((cell) => cell.textContent.trim());
-          lines.push([title, ...headers]);
-          for (const row of table.querySelectorAll('tbody tr')) {
-            lines.push([title, ...[...row.cells].map((cell) => cell.textContent.trim())]);
-          }
-          lines.push([]);
-        }
-        if (!lines.length) return;
-        const csvCell = (value) => {
-          const text = String(value);
-          const safeText = /^[=+\-@]/.test(text) ? "'" + text : text;
-          return '"' + safeText.replaceAll('"', '""') + '"';
-        };
-        const csv = lines.map((line) => line.map(csvCell).join(',')).join('\r\n');
-        const file = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(file);
-        link.download = 'ledgermatch-reconciliation.csv';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 0);
-      });
+      exportButton.addEventListener('click', () => window.print());
     })();
   </script>
 </body>

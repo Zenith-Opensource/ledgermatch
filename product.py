@@ -1,7 +1,7 @@
 from workflows import net, state, match
 from inputs import parse,whole
 TITLE='LedgerMatch'
-PROMPT='Close the campus shop ledger. Find the payout that still needs a follow-up.'
+PROMPT='Follow every cent. Find the payout that does not add up.'
 FIELDS=[
  ('events','Payment notifications','Payment reference, event ID, signed amount (paise)','A,A-01,1000\nA,A-01,1000\nB,B-01,1000'),
  ('settled','Settlement lines','Line ID, payment reference, settled amount (paise)','S-01,A,500\nS-02,A,500\nS-03,B,900'),
