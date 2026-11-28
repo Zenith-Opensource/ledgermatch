@@ -17,5 +17,16 @@ def state(capture, refund):
         return "refunded"
     return "partial"
 
+def norm(ref):
+    return str(ref).strip().lower().replace("-", "")
+
+
 def match(ref, expected, rows):
-    return "matched" if (ref,expected) in map(tuple,rows) else "missing"
+    target = norm(ref)
+    found = [amount for r, amount in rows if norm(r) == target]
+    if not found:
+        return "missing"
+    paid = sum(found)
+    if paid == expected:
+        return "matched"
+    return "short" if paid < expected else "excess"
