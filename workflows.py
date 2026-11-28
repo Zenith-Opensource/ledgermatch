@@ -17,4 +17,21 @@ def state(capture, refund):
     return "partial"
 
 def match(ref, expected, rows):
-    return "matched" if (ref,expected) in map(tuple,rows) else "missing"
+
+    def norm(s):
+        return s.strip().replace("-", "").upper()
+
+    target = norm(ref)
+    matching_rows = [amt for r, amt in rows if norm(r) == target]
+
+    if not matching_rows:
+        return "missing"
+
+    settled = sum(matching_rows)
+    if settled == expected:
+        return "matched"
+    elif settled < expected:
+        return "short"
+    else:
+        return "excess"
+
