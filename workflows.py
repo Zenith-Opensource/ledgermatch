@@ -1,5 +1,12 @@
 def net(events):
-    return sum(amount for key,amount in events)
+    seen = set()
+    total = 0
+    for key, amount in events:
+        if key in seen:
+            continue
+        seen.add(key)
+        total += amount
+    return total
 
 def state(capture, refund):
     return "refunded" if refund else "captured"
