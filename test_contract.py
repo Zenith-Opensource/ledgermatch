@@ -194,3 +194,11 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(workflows.state(*[100, 0]), 'captured') #"captured" check
         self.assertEqual(workflows.state(*[100, 100]), 'refunded') #"refunded" check
         self.assertEqual(workflows.state(*[100, 50]), 'partial') #"partial" check
+
+    def test_match_regression_boundary(self):
+        self.assertEqual(workflows.match(*['  pay-10 ', 110, [('PAY10', 110)]]), 'matched') #outer whitespace & case check
+        self.assertEqual(workflows.match(*['PAY-10', 110, [('pay10', 50)]]), 'short') #"short" check
+        self.assertEqual(workflows.match(*['PAY-10', 110, [('pay10', 150)]]), 'excess') #"excess" check
+        self.assertEqual(workflows.match(*['PAY-10', 110, [('PAY-99', 110)]]), 'missing') #"missing" check
+        self.assertEqual(workflows.match(*['PAY-10', 110, []]), 'missing') #empty rows check
+        self.assertEqual(workflows.match(*['PAY-10', 110, [('pay10', 0)]]), 'short') #zero amount match vs missing check
