@@ -10,6 +10,32 @@ from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
 
+def create_csv(tables):
+    output = StringIO()
+    writer = csv.writer(output)
+    for title,header,row in tables:
+        writer.writerow([title])
+        writer.writerow(header)
+        writer.writerows(row)
+        writer.writerow([])
+    csv_text = output.getvalue()
+    return csv_text
+
+def get_tables(values):
+    datasets = {}
+    for key, label, _, example in FIELDS:
+        rows = list(csv.reader(
+            StringIO(values.get(key, example).strip()),
+            strict=True
+        ))
+        if not rows or len(rows) > 200 or any(
+            not row or any(not v.strip() for v in row)
+            for row in rows
+        ):
+            raise ValueError(f'{label}: enter 1 to 200 complete rows.')
+        datasets[key] = rows
+    return evaluate(datasets)
+
 def render(values):
     inputs = []
     for key, label, hint, example in FIELDS:
@@ -17,13 +43,7 @@ def render(values):
         inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
                       f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" required>{escape(value)}</textarea>')
     try:
-        datasets = {}
-        for key, label, _, example in FIELDS:
-            rows = list(csv.reader(StringIO(values.get(key, example).strip()), strict=True))
-            if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
-                raise ValueError(f'{label}: enter 1 to 200 complete rows.')
-            datasets[key] = rows
-        tables = evaluate(datasets)
+        tables = get_tables(values)
         result = ''
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
@@ -42,6 +62,17 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def respond_download(self, data):
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/csv; charset=utf-8')
+        self.send_header(
+            'Content-Disposition',
+            'attachment; filename="ledger_report.csv"'
+        )
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
         if self.path=='/style.css':
             self.respond((ROOT/'style.css').read_bytes(),'text/css')
@@ -51,16 +82,36 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if self.path!='/':
+        if self.path != '/':
             return self.send_error(404)
         try:
-            size=int(self.headers.get('Content-Length','0'))
+            size = int(self.headers.get('Content-Length', '0'))
             if not 0 <= size <= 64000:
                 return self.send_error(413)
-            values=parse_qs(self.rfile.read(size).decode(),keep_blank_values=True)
-        except (ValueError,UnicodeError):
+            parsed = parse_qs(
+                self.rfile.read(size).decode(),
+                keep_blank_values=True
+            )
+            values = {key: v[0] for key, v in parsed.items()}
+            action = values.pop('action', 'run')
+        except (ValueError, UnicodeError):
             return self.send_error(400)
-        self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
+        if action == 'download':
+            try:
+                tables = get_tables(values)
+                data = create_csv(tables).encode('utf-8')
+            except (ValueError, csv.Error):
+                return self.respond(
+                    render(values).encode(),
+                    'text/html; charset=utf-8'
+                )
+
+            self.respond_download(data)
+        else:
+            self.respond(
+                render(values).encode(),
+                'text/html; charset=utf-8'
+            )
 
 if __name__=='__main__':
     import argparse
