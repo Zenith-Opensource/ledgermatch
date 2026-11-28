@@ -2,6 +2,15 @@ import unittest
 import workflows
 
 class ContractTests(unittest.TestCase):
+    def test_net_counts_duplicate_ids_once(self):
+        self.assertEqual(workflows.net([('capture', 1000), ('capture', 1000), ('refund', -250), ('refund', -250)]), 750)
+
+    def test_net_counts_distinct_ids_with_equal_amounts(self):
+        self.assertEqual(workflows.net([('capture-a', 500), ('capture-b', 500)]), 1000)
+
+    def test_net_preserves_negative_amounts(self):
+        self.assertEqual(workflows.net([('capture', 1000), ('refund', -250)]), 750)
+
     def test_net_00(self):
         self.assertEqual(workflows.net(*[[('c', 1000), ('r', 0)]]), 1000)
 
