@@ -1,5 +1,7 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+# AI Tool Use
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+I used ChatGPT to help me understand the assignment guide, explain the LedgerMatch workflow rules. I reviewed the descriptions against `workflows.py`, `product.py`, `app.py`, and the supplied test modules. ChatGPT did not change the application code as part of this documentation update.
+
+I am responsible for checking that these notes match my final code, running the tests myself, replacing the verification placeholder in `approach.md` with the real results, and understanding every submitted change.
