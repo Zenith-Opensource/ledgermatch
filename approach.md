@@ -1,16 +1,32 @@
 # Approach
 
 ## Problem understood
-In your own words, describe the user problem and the behavior that needs to change.
+The project is used to check payment notifications, refunds, and settlement amounts. I had to fix three bugs related to duplicate events, refund states, and settlement matching.
 
 ## Codebase map
-List the files or modules you inspected and explain how data moves through the application.
+I mainly worked with:
+workflows.py - contains the main payment logic.
+product.py - processes the input data and creates the results.
+inputs.py - checks and converts the input.
+app.py - runs the local website.
+test_regression.py - contains my regression tests.
+
+The data goes from the website to product.py, which uses the functions in workflows.py and then displays the results.
 
 ## Plan
-Describe the implementation steps and why you chose them. Include important alternatives you considered.
+First, I understood the three failing workflows and fixed them one by one. I then ran the supplied tests to make sure the fixes worked.
+After that, I added a small Reviewer Summary feature showing the number of payments reviewed, matched payments, follow-ups, and outstanding amount. I also added a regression test for this feature.
 
 ## Implementation summary
-Link each change to its GitHub issue, commit, or PR file. Explain how the pieces fit together.
+I changed workflows.py to handle duplicate events, refund states, and settlement matching correctly.
+I added the Reviewer Summary in product.py and added tests for the fixed behavior and the new feature in test_regression.py.
 
 ## Verification
-List commands run, tests added or changed, and observed results. Include screenshots or sample output where useful.
+I ran:
+python3 -m unittest -v test_regression
+Result: 5 tests passed.
+
+I also ran:
+python3 -m unittest discover -v
+Result: 305 tests passed.
+

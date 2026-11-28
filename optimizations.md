@@ -1,10 +1,12 @@
 # Optimizations
 
 ## Implemented
-Describe any improvement to speed, memory use, reliability, clarity, or usability. Include a before-and-after measurement if you have one; do not invent measurements.
+I improved the reliability of the payment matching logic by handling duplicate events and multiple settlement rows correctly.
+I also added a Reviewer Summary to make the results easier to understand without having to manually check all the rows.
+I did not take any performance measurements, so I have not included any made-up numbers.
 
 ## Considered but not implemented
-Describe other options and why you did not implement them within the evaluation scope.
+I considered making bigger changes to the structure of the project, but I kept the changes small so that I would not break the existing application or supplied tests.
 
 ## Future improvements
-List the next improvements you would make with more time, data, or production infrastructure.
+With more time, I would improve the website layout and make the Reviewer Summary more visual. I would also add more tests for unusual payment and settlement cases.
