@@ -62,6 +62,18 @@ class ContractTests(unittest.TestCase):
     def test_net_19(self):
         self.assertEqual(workflows.net(*[[('c', 1019), ('c', 1019), ('r', -19), ('r', -19)]]), 1000)
 
+    def test_net_regression_boundary(self):
+        events = [
+            ("evt-1", 5000),
+            ("evt-2", -2000),
+            ("evt-1", 5000),
+            ("evt-3", -3000),
+            ("evt-2", -2000),
+            ("evt-4", 0),
+            ("evt-4", 0),
+        ]
+        self.assertEqual(workflows.net(events), 0)
+
     def test_state_00(self):
         self.assertEqual(workflows.state(*[100, 0]), 'captured')
 
@@ -122,6 +134,12 @@ class ContractTests(unittest.TestCase):
     def test_state_19(self):
         self.assertEqual(workflows.state(*[119, -1]), 'invalid')
 
+    def test_state_regression_boundaries(self):
+        self.assertEqual(workflows.state(5000, 4999), "partial")
+        self.assertEqual(workflows.state(5000, 1), "partial")
+        self.assertEqual(workflows.state(5000, 10000), "invalid")
+        self.assertEqual(workflows.state(5000, -5000), "invalid")
+
     def test_match_00(self):
         self.assertEqual(workflows.match(*['PAY-0', 100, []]), 'missing')
 
@@ -181,3 +199,14 @@ class ContractTests(unittest.TestCase):
 
     def test_match_19(self):
         self.assertEqual(workflows.match(*['PAY-19', 119, [('pay19', 40), ('PAY-19', 79)]]), 'matched')
+
+    def test_match_regression_distinct_rows_equal_amounts(self):
+        rows = [
+            ("pay-split", 500),
+            (" PAY-SPLIT ", 500),
+            ("unrelated-tx", 500),
+        ]
+        self.assertEqual(workflows.match("P-A-Y-split", 1000, rows), "matched")
+        self.assertEqual(workflows.match("P-A-Y-split", 1500, rows), "short")
+        self.assertEqual(workflows.match("P-A-Y-split", 800, rows), "excess")
+        self.assertEqual(workflows.match("non-existent", 1000, rows), "missing")
