@@ -6,7 +6,7 @@ from string import Template
 from urllib.parse import parse_qs
 import csv
 from io import StringIO
-from product import TITLE, PROMPT, FIELDS, evaluate
+from product import TITLE, PROMPT, FIELDS, evaluate, render_investigation_studio
 
 ROOT = Path(__file__).resolve().parent
 
@@ -24,7 +24,9 @@ def render(values):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
         tables = evaluate(datasets)
-        result = ''
+        selected_ref = values.get('investigate_ref', '').strip()
+        studio_html = render_investigation_studio(datasets, selected_ref or None)
+        result = studio_html
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
             for row in rows:
