@@ -2,6 +2,7 @@
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+import json
 from string import Template
 from urllib.parse import parse_qs
 import csv
@@ -9,13 +10,41 @@ from io import StringIO
 from product import TITLE, PROMPT, FIELDS, evaluate
 
 ROOT = Path(__file__).resolve().parent
+def load_notes():
+    if NOTES_FILE.exists():
+        return json.loads(NOTES_FILE.read_text())
+    return {}
+def save_notes(notes):
+    NOTES_FILE.write_text(json.dumps(notes, indent=4))
+NOTES_FILE = ROOT / 'followup_notes.json'
 
 def render(values):
     inputs = []
+    notes = load_notes()
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
         inputs.append(f'<label for="{key}">{escape(label)}</label><small>{escape(hint)}</small>'
                       f'<textarea id="{key}" name="{key}" rows="{min(6,max(2,example.count(chr(10))+1))}" required>{escape(value)}</textarea>')
+    notes_html = '<section><h2>Saved Follow-up Notes</h2>'
+
+    for ref, note in notes.items():
+        notes_html += f'<p><strong>{escape(ref)}:</strong> {escape(note)}</p>'
+
+    notes_html += '</section>'
+    notes_html += '''
+    <section>
+        <h2>Add Follow-up Note</h2>
+        <form method="post" action="/">
+            <label for="note_ref">Payment Reference</label>
+            <input type="text" id="note_ref" name="note_ref" required>
+
+            <label for="note_text">Your Note</label>
+            <textarea id="note_text" name="note_text" required></textarea>
+
+            <button type="submit" name="save_note" value="1">Save Note</button>
+        </form>
+    </section>
+    '''
     try:
         datasets = {}
         for key, label, _, example in FIELDS:
@@ -32,7 +61,9 @@ def render(values):
             result += '</tbody></table></div>'+('' if rows else '<p>No items to show.</p>')+'</section>'
     except (ValueError, csv.Error) as e:
         result = '<section role="alert"><h2>Check your input</h2><p>'+escape(str(e))+'</p></section>'
+    result += notes_html
     return Template((ROOT/'index.html').read_text()).substitute(title=TITLE,prompt=PROMPT,fields=''.join(inputs),result=result)
+
 
 class Handler(BaseHTTPRequestHandler):
     def respond(self, data, content_type):
@@ -49,24 +80,43 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(render({}).encode(),'text/html; charset=utf-8')
         else:
             self.send_error(404)
-
     def do_POST(self):
-        if self.path!='/':
+        if self.path != '/':
             return self.send_error(404)
+
         try:
-            size=int(self.headers.get('Content-Length','0'))
+            size = int(self.headers.get('Content-Length', '0'))
             if not 0 <= size <= 64000:
                 return self.send_error(413)
-            values=parse_qs(self.rfile.read(size).decode(),keep_blank_values=True)
-        except (ValueError,UnicodeError):
-            return self.send_error(400)
-        self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
 
-if __name__=='__main__':
+            values = parse_qs(
+                self.rfile.read(size).decode(),
+                keep_blank_values=True
+            )
+
+        except (ValueError, UnicodeError):
+            return self.send_error(400)
+
+        if values.get('save_note', [''])[0] == '1':
+            ref = values.get('note_ref', [''])[0].strip().upper()
+            note = values.get('note_text', [''])[0].strip()
+
+            if not ref or not note:
+                return self.send_error(400)
+
+            notes = load_notes()
+            notes[ref] = note
+            save_notes(notes)
+
+        self.respond(
+            render({key: v[0] for key, v in values.items()}).encode(),
+            'text/html; charset=utf-8'
+        )
+if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser()
-    parser.add_argument('--port',type=int,default=8765)
-    port=parser.parse_args().port
-    server=HTTPServer(('127.0.0.1',port),Handler)
-    print(f'{TITLE} is running at http://127.0.0.1:{port}. Press Ctrl+C to stop.',flush=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--port', type=int, default=8765)
+    port = parser.parse_args().port
+    server = HTTPServer(('127.0.0.1', port), Handler)
+    print(f'{TITLE} is running at http://127.0.0.1:{port}. Press Ctrl+C to stop.', flush=True)
     server.serve_forever()
