@@ -19,7 +19,11 @@ def render(values):
     try:
         datasets = {}
         for key, label, _, example in FIELDS:
-            rows = list(csv.reader(StringIO(values.get(key, example).strip()), strict=True))
+            raw_value = values.get(key, example).strip()
+            if key == 'notes' and not raw_value:
+                datasets[key] = []
+                continue
+            rows = list(csv.reader(StringIO(raw_value), strict=True))
             if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
