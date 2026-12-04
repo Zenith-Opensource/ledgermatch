@@ -1,10 +1,10 @@
 # Optimizations
 
 ## Implemented
-Describe any improvement to speed, memory use, reliability, clarity, or usability. Include a before-and-after measurement if you have one; do not invent measurements.
+The audit trail stores a short summary of each successful run rather than saving payment references or raw input rows. The page displays only the ten most recent runs, which keeps the visible history compact. The full local log remains in `audit_log.txt`.
 
-## Considered but not implemented
-Describe other options and why you did not implement them within the evaluation scope.
+## Measurements and trade-offs
+I did not measure a speed improvement. The feature is intended to improve traceability and usability, not calculation speed. The local log can grow over time and can be edited on the computer, so it is not tamper-proof or a guarantee of formal compliance.
 
-## Future improvements
-List the next improvements you would make with more time, data, or production infrastructure.
+## Future improvement
+A future version could add log retention and protected storage if stronger audit requirements are needed.

@@ -1,13 +1,14 @@
 # Challenges
 
-This file is compulsory. Write a truthful account of the work, including places where you got stuck. A challenge can be a confusing data shape, a bug that was hard to reproduce, an unfamiliar library, or an approach that did not work.
+## Challenge: Distinguishing duplicate notifications from separate settlement rows
+Repeated notifications with the same event ID should count once, but separate settlement rows must all count, even when their amounts are equal. The workflows use event IDs to identify duplicate notifications and total all matching settlement rows.
 
-## Challenge 1
-- What happened?
-- What did you try first, and what did you observe?
-- How did you find the cause?
-- What change resolved it?
-- What would you do differently next time?
+## Edge cases considered
+- Different event IDs with equal amounts are counted separately.
+- A refund of zero is captured; a partial refund is partial; a full refund is refunded.
+- Negative or excessive refunds are invalid.
+- Settlement references can differ in case, hyphens, or outer spaces.
+- No matching settlement row is missing, while multiple matching rows are added together.
 
-## Other challenges
-Add a section for each significant obstacle. If you had no major blockers, explain what you checked to confirm the work was straightforward.
+## Next improvement
+The local audit log is useful for a classroom demo, but it is not tamper-proof or a formal compliance system.

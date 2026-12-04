@@ -6,11 +6,11 @@ from string import Template
 from urllib.parse import parse_qs
 import csv
 from io import StringIO
-from product import TITLE, PROMPT, FIELDS, evaluate
+from product import TITLE, PROMPT, FIELDS, evaluate_with_audit
 
 ROOT = Path(__file__).resolve().parent
 
-def render(values):
+def render(values, record_audit=False):
     inputs = []
     for key, label, hint, example in FIELDS:
         value = values.get(key, example)
@@ -23,7 +23,7 @@ def render(values):
             if not rows or len(rows)>200 or any(not row or any(not v.strip() for v in row) for row in rows):
                 raise ValueError(f'{label}: enter 1 to 200 complete rows.')
             datasets[key] = rows
-        tables = evaluate(datasets)
+        tables = evaluate_with_audit(datasets, record_audit=record_audit)
         result = ''
         for title, headers, rows in tables:
             result += '<section><h2>'+escape(title)+'</h2><div class="scroll"><table><thead><tr>'+''.join('<th>'+escape(h)+'</th>' for h in headers)+'</tr></thead><tbody>'
@@ -60,7 +60,7 @@ class Handler(BaseHTTPRequestHandler):
             values=parse_qs(self.rfile.read(size).decode(),keep_blank_values=True)
         except (ValueError,UnicodeError):
             return self.send_error(400)
-        self.respond(render({key:v[0] for key,v in values.items()}).encode(),'text/html; charset=utf-8')
+        self.respond(render({key:v[0] for key,v in values.items()}, record_audit=True).encode(),'text/html; charset=utf-8')
 
 if __name__=='__main__':
     import argparse

@@ -1,5 +1,5 @@
 # AI Tool Use
 
-State either “No AI tools used” or list the tools and the parts of the work they assisted with.
+I used ChatGPT to help me understand the assignment, plan and prepare these documentation notes. I reviewed the suggested code against the project files and connected the audit function to the app.
 
-For each use, describe what you asked for, what you accepted or changed, and how you verified the result. Do not paste private data or secrets into AI tools. You are responsible for understanding and defending all submitted code.
+I ran the test suite and observed 300 tests pass. I am responsible for understanding the submitted code and explaining it during the evaluation.
